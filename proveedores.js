@@ -1,22 +1,56 @@
-import { supabase } from "./conexion.js";
+/* ==========================================================================
+   PASO 1: CONFIGURACIÓN DE LA CONEXIÓN A SUPABASE
+   Usamos la conexión compartida con Proveedores.
+   ========================================================================== */
+import { supabase as supabaseClient } from "./conexion.js";
 
-const formulario =
-    document.getElementById("formProveedor");
+let codigoEditando = null;
+let guardando = false;
+let proveedoresRegistrados = [];
+const camposProveedor = ["empresa", "representante", "telefono", "direccion_empresa", "email"];
 
-const mensaje =
-    document.getElementById("mensaje");
+function cancelarEdicionProveedor() {
+    document.getElementById("proveedorForm").reset();
+    codigoEditando = null;
+    document.getElementById("tituloProveedor").textContent = "➕ Registrar Proveedor";
+    document.getElementById("btnGuardar").textContent = "💾 Guardar Proveedor";
+    document.getElementById("cancelarProveedor").hidden = true;
+}
 
-const tabla =
-    document.getElementById("tablaProveedores");
+function editarProveedor(proveedor) {
+    if (guardando) return;
+    codigoEditando = proveedor.codigo;
+    camposProveedor.forEach(campo => {
+        document.getElementById(campo).value = proveedor[campo] ?? "";
+    });
+    document.getElementById("tituloProveedor").textContent = "✏️ Editar Proveedor";
+    document.getElementById("btnGuardar").textContent = "Actualizar Proveedor";
+    document.getElementById("cancelarProveedor").hidden = false;
+    document.getElementById("proveedorForm").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("empresa").focus();
+}
 
-const buscar =
-    document.getElementById("buscar");
-
-const btnGuardar =
-    document.getElementById("btnGuardar");
-
-let codigoEditar = null;
-let proveedores = [];
+async function eliminarProveedor(proveedor) {
+    if (guardando || !confirm(`¿Deseas eliminar a ${proveedor.empresa} (${proveedor.codigo})?`)) return;
+    guardando = true;
+    document.getElementById("btnGuardar").disabled = true;
+    document.getElementById("cancelarProveedor").disabled = true;
+    try {
+        const { data, error } = await supabaseClient.from("proveedores")
+            .delete().eq("codigo", proveedor.codigo).select("codigo");
+        if (error) throw error;
+        if (!data?.length) throw new Error("No se eliminó el registro. Actualiza el listado y verifica los permisos.");
+        if (codigoEditando === proveedor.codigo) cancelarEdicionProveedor();
+        mostrarNotificacion("Proveedor eliminado correctamente.");
+        await cargarProveedores();
+    } catch (error) {
+        mostrarNotificacion("Error al eliminar: " + error.message, "error");
+    } finally {
+        guardando = false;
+        document.getElementById("btnGuardar").disabled = false;
+        document.getElementById("cancelarProveedor").disabled = false;
+    }
+}
 
 /* ==========================================================================
    PASO 2: NOTIFICACIONES VISUALES NEÓN
@@ -36,332 +70,143 @@ function mostrarNotificacion(mensaje, tipo = "success") {
         setTimeout(() => notificacion.remove(), 300);
     }, 4000);
 }
-// Obtener datos del formulario
-function obtenerDatos() {
-    return {
-        empresa:
-            document.getElementById("empresa").value.trim(),
 
-        representante:
-            document.getElementById("representante").value.trim(),
-
-        telefono:
-            document.getElementById("telefono").value.trim(),
-
-        direccion_empresa:
-            document.getElementById("direccion").value.trim(),
-
-        email:
-            document.getElementById("email").value.trim() || null
-    };
+/* ==========================================================================
+   PASO 3: MOSTRAR EL PROVEEDORES (Leer / Consultar)
+   Traemos los registros desde Supabase y dibujamos la tabla.
+   ========================================================================== */
+function mostrarEstadoTabla(mensaje, esError = false) {
+    const tableBody = document.getElementById("proveedoresTableBody");
+    const fila = document.createElement("tr");
+    const celda = document.createElement("td");
+    celda.colSpan = 6;
+    celda.className = `py-6 text-center ${esError ? "text-red-400" : "text-slate-400"}`;
+    celda.textContent = mensaje;
+    fila.appendChild(celda);
+    tableBody.replaceChildren(fila);
 }
 
-// Guardar o actualizar proveedor
-formulario.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    if (btnGuardar.disabled || !formulario.reportValidity()) return;
-
-    const datos = obtenerDatos();
-    if (!datos.empresa) {
-        mostrarNotificacion("Ingresa el nombre de la empresa.", true);
+function mostrarProveedores() {
+    const texto = document.getElementById("buscarProveedores").value.trim().toLowerCase();
+    const proveedores = proveedoresRegistrados.filter(proveedor =>
+        [proveedor.empresa, proveedor.representante, proveedor.telefono, proveedor.direccion_empresa, proveedor.email].some(valor =>
+            String(valor ?? "").toLowerCase().includes(texto))
+    );
+    document.getElementById("totalProveedores").textContent = texto
+        ? `${proveedores.length} de ${proveedoresRegistrados.length} registros`
+        : `${proveedores.length} registros`;
+    if (proveedores.length === 0) {
+        mostrarEstadoTabla(texto ? "No se encontró proveedor con esa búsqueda." : "No hay proveedores registrados.");
         return;
     }
-
-    btnGuardar.disabled = true;
-    btnGuardar.textContent = "Procesando...";
-
-    try {
-        let resultado;
-
-        if (codigoEditar === null) {
-
-            resultado = await supabase
-                .from("proveedores")
-                .insert([datos]);
-
-        } else {
-
-            resultado = await supabase
-                .from("proveedores")
-                .update(datos)
-                .eq("codigo", codigoEditar)
-                .select("codigo");
-
-        }
-
-        if (resultado.error) {
-            throw resultado.error;
-        }
-
-        if (codigoEditar !== null &&
-            resultado.data.length === 0) {
-            throw new Error(
-                "No se actualizó ningún proveedor. " +
-                "Verifica los permisos."
-            );
-        }
-
-        const accion = codigoEditar === null
-            ? "registrado"
-            : "actualizado";
-
-        limpiarFormulario();
-
-        mostrarNotificacion(
-            "✅ Proveedor " + accion + " correctamente."
-        );
-
-        await cargarProveedores();
-
-    } catch (error) {
-
-        mostrarNotificacion(
-            error.code === "23505"
-                ? "❌ Ya existe un proveedor con ese código u otro dato único."
-                : "❌ Error: " + error.message, true
-        );
-
-    } finally {
-
-        btnGuardar.disabled = false;
-
-        btnGuardar.textContent =
-            codigoEditar === null
-            ? "💾 Guardar Proveedor"
-            : "💾 Actualizar Proveedor";
-    }
-});
-
-// Consultar proveedores
-async function cargarProveedores() {
-
-    const { data, error } = await supabase
-        .from("proveedores")
-        .select("codigo, empresa, representante, telefono, direccion_empresa, email")
-        .order("codigo", { ascending: true });
-
-    if (error) {
-        mostrarNotificacion(
-            "❌ Error al consultar: " + error.message,
-            true
-        );
-        return;
-    }
-
-    proveedores = data || [];
-    mostrarProveedores(proveedores);
-}
-
-// Mostrar proveedores en tabla
-function mostrarProveedores(lista) {
-
-    tabla.replaceChildren();
-
-    if (lista.length === 0) {
-        const fila = tabla.insertRow();
-        const celda = fila.insertCell();
-
-        celda.colSpan = 8;
-        celda.className =
-            "text-center text-slate-400";
-
-        celda.textContent =
-            "No hay proveedores registrados.";
-
-    } else {
-
-        lista.forEach(proveedor => {
-
-            const fila = tabla.insertRow();
-
-            const campos = [
-                proveedor.codigo,
-                proveedor.empresa,
-                proveedor.representante,
-                proveedor.telefono,
-                proveedor.direccion_empresa,
-                proveedor.email
-            ];
-
-            campos.forEach(valor => {
-                const celda = fila.insertCell();
-                celda.textContent = valor ?? "-";
-            });
-
-            const acciones = fila.insertCell();
-
-            const btnEditar =
-                document.createElement("button");
-
-            btnEditar.textContent = "✏️ Editar";
-            btnEditar.className =
-                "bg-blue-600 hover:bg-blue-700 " +
-                "px-3 py-2 rounded-lg mr-2 mb-1";
-
-            btnEditar.addEventListener("click", () => {
-                editarProveedor(proveedor.codigo);
-            });
-
-            const btnEliminar =
-                document.createElement("button");
-
-            btnEliminar.textContent = "🗑️ Eliminar";
-            btnEliminar.className =
-                "bg-red-600 hover:bg-red-700 " +
-                "px-3 py-2 rounded-lg";
-
-            btnEliminar.addEventListener("click", () => {
-                eliminarProveedor(proveedor.codigo);
-            });
-
-            acciones.append(btnEditar, btnEliminar);
+    const tableBody = document.getElementById("proveedoresTableBody");
+    tableBody.replaceChildren();
+    proveedores.forEach(proveedor => {
+        const fila = document.createElement("tr");
+        fila.className = "border-b border-slate-800/60 hover:bg-slate-800/30 transition";
+        const valores = [proveedor.empresa, proveedor.representante, proveedor.telefono, proveedor.direccion_empresa, proveedor.email];
+        valores.forEach(valor => {
+            const celda = document.createElement("td");
+            celda.className = "py-3 px-3 text-slate-200 break-words max-w-xs";
+            celda.textContent = valor;
+            fila.appendChild(celda);
         });
-    }
-
-    document.getElementById(
-        "totalProveedores"
-    ).textContent =
-        "Proveedores mostrados: " + lista.length;
-}
-
-// Editar proveedor
-function editarProveedor(codigo) {
-
-    const proveedor = proveedores.find(
-        p => p.codigo === codigo
-    );
-
-    if (!proveedor) return;
-
-    codigoEditar = codigo;
-
-    document.getElementById("codigo").value =
-        proveedor.codigo;
-    document.getElementById("codigo").readOnly = true;
-
-    document.getElementById("empresa").value =
-        proveedor.empresa || "";
-
-    document.getElementById("representante").value =
-        proveedor.representante || "";
-
-    document.getElementById("telefono").value =
-        proveedor.telefono || "";
-
-    document.getElementById("direccion").value =
-        proveedor.direccion_empresa || "";
-
-    document.getElementById("email").value =
-        proveedor.email || "";
-
-    document.getElementById(
-        "tituloFormulario"
-    ).textContent = "✏️ Editar Proveedor";
-
-    btnGuardar.textContent =
-        "💾 Actualizar Proveedor";
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+        const acciones = document.createElement("td");
+        acciones.className = "whitespace-nowrap";
+        for (const [texto, clase, accion] of [
+            ["✏️ Editar", "boton-editar", () => editarProveedor(proveedor)],
+            ["🗑️ Eliminar", "boton-eliminar", () => eliminarProveedor(proveedor)]
+        ]) {
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.className = clase;
+            boton.textContent = texto;
+            boton.addEventListener("click", async () => {
+                if (guardando) return;
+                boton.disabled = true;
+                try { await accion(); } finally { boton.disabled = false; }
+            });
+            acciones.appendChild(boton);
+        }
+        fila.appendChild(acciones);
+        tableBody.appendChild(fila);
     });
 }
 
-// Eliminar proveedor
-async function eliminarProveedor(codigo) {
-
-    const confirmar = confirm(
-        "¿Deseas eliminar el proveedor " +
-        codigo + "?"
-    );
-
-    if (!confirmar) return;
-
+async function cargarProveedores() {
+    mostrarEstadoTabla("Cargando proveedores desde Supabase...");
+    const boton = document.getElementById("recargarProveedores");
+    boton.disabled = true;
     try {
-
-        const { data, error } = await supabase
+        if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
+        const { data: proveedores, error } = await supabaseClient
             .from("proveedores")
-            .delete()
-            .eq("codigo", codigo)
-            .select("codigo");
-
+            .select("codigo, empresa, representante, telefono, direccion_empresa, email")
+            .order("empresa", { ascending: true });
         if (error) throw error;
-
-        if (!data || data.length === 0) {
-            throw new Error(
-                "No se eliminó ningún registro. " +
-                "Verifica los permisos."
-            );
-        }
-
-        if (codigoEditar === codigo) {
-            limpiarFormulario();
-        }
-
-        mostrarNotificacion(
-            "✅ Proveedor eliminado correctamente."
-        );
-
-        await cargarProveedores();
-
+        proveedoresRegistrados = proveedores || [];
+        mostrarProveedores();
     } catch (error) {
-
-        mostrarNotificacion(
-            "❌ Error: " + error.message, true
-        );
+        document.getElementById("totalProveedores").textContent = "Sin conexión";
+        mostrarEstadoTabla("No se pudo cargar los proveedores. Pulsa Actualizar para reintentar.", true);
+        mostrarNotificacion("Error al cargar: " + error.message, "error");
+    } finally {
+        boton.disabled = false;
     }
 }
 
-// Buscar proveedores
-buscar.addEventListener("input", () => {
-
-    const texto = buscar.value
-        .toLowerCase()
-        .trim();
-
-    const filtrados = proveedores.filter(p => {
-
-        return [
-            p.codigo,
-            p.empresa,
-            p.representante,
-            p.telefono,
-            p.email
-        ].some(valor =>
-            String(valor ?? "")
-                .toLowerCase()
-                .includes(texto)
-        );
-
+/* ==========================================================================
+   PASO 4: REGISTRAR PROVEEDORES (Crear)
+   La identidad se guarda como texto para conservar ceros iniciales.
+   ========================================================================== */
+document.addEventListener("DOMContentLoaded", () => {
+    const formulario = document.getElementById("proveedorForm");
+    formulario.addEventListener("submit", async evento => {
+        evento.preventDefault();
+        const boton = document.getElementById("btnGuardar");
+        if (guardando || !formulario.reportValidity()) return;
+        const proveedor = {};
+        for (const campo of camposProveedor) {
+            const input = document.getElementById(campo);
+            proveedor[campo] = input.value.trim();
+            if (!proveedor[campo]) {
+                mostrarNotificacion("Completa todos los campos sin usar solamente espacios.", "error");
+                input.focus();
+                return;
+            }
+        }
+        guardando = true;
+        boton.disabled = true;
+        document.getElementById("cancelarProveedor").disabled = true;
+        boton.textContent = "Guardando...";
+        try {
+            if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
+            const editando = codigoEditando !== null;
+            const consulta = editando
+                ? supabaseClient.from("proveedores").update(proveedor).eq("codigo", codigoEditando).select("codigo")
+                : supabaseClient.from("proveedores").insert([proveedor]).select("codigo");
+            const { data, error } = await consulta;
+            if (error) throw error;
+            if (!data?.length) throw new Error("No se guardó el proveedor. Actualiza la página y verifica los permisos.");
+            cancelarEdicionProveedor();
+            mostrarNotificacion(editando ? "Proveedor actualizado correctamente." : "Proveedor registrado correctamente.");
+            await cargarProveedores();
+        } catch (error) {
+            mostrarNotificacion("Error al guardar: " + error.message, "error");
+        } finally {
+            guardando = false;
+            document.getElementById("btnGuardar").disabled = false;
+            document.getElementById("cancelarProveedor").disabled = false;
+            document.getElementById("btnGuardar").textContent = codigoEditando === null ? "💾 Guardar Proveedor" : "Actualizar Proveedor";
+        }
     });
 
-    mostrarProveedores(filtrados);
+    document.getElementById("buscarProveedores").addEventListener("input", mostrarProveedores);
+
+    // PASO 5: Carga inicial y actualización manual del listado.
+    document.getElementById("recargarProveedores").addEventListener("click", cargarProveedores);
+    document.getElementById("cancelarProveedor").addEventListener("click", () => {
+        if (!guardando) cancelarEdicionProveedor();
+    });
+    cargarProveedores();
 });
-
-// Limpiar formulario
-function limpiarFormulario() {
-
-    formulario.reset();
-    codigoEditar = null;
-
-    document.getElementById("codigo").value = "";
-    document.getElementById("codigo").readOnly = true;
-
-    document.getElementById(
-        "tituloFormulario"
-    ).textContent = "➕ Registrar Proveedor";
-
-    btnGuardar.textContent =
-        "💾 Guardar Proveedor";
-}
-
-document.getElementById(
-    "btnCancelar"
-).addEventListener("click", () => {
-    limpiarFormulario();
-    mensaje.textContent = "";
-});
-
-// Cargar proveedores al abrir la página
-cargarProveedores();

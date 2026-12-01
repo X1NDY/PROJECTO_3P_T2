@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -6,270 +5,108 @@
     <script src="auth.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Proveedores - Sistema de Inventario</title>
+    <title>Proveedores - Panel Neón</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Estructura general de la pagina (oscuro y texto claro) */
-        body { background-color: #0b0f19; color: #e2e8f0;}
-
-        /* Resplando futurista */
-        .neon-card{
-            background-color: #111827; color: #e2e8f0 ;
-            border: 1px solid rgba(56, 189, 248, 0.2);
-            box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
-        }
-
-        /* Estilo de botones */
-        .neon-btn{
-            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
-            box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
-            transition: all 0.3s ease;
-        }
-        .neon-btn:hover{
-            box-shadow: 0 0 25px rgba(14, 165, 233, 0.7);
-            transform: translateY(-2px);
-        }
-
-        .neon-title{ text-shadow: 0 0 15px rgba(56, 189, 248, 0.5); }
-
-        /* menu lateral fijo */
+        body { background-color: #0b0f19; color: #e2e8f0; }
+        .neon-card { background-color: #111827; border: 1px solid rgba(56, 189, 248, 0.2); box-shadow: 0 0 15px rgba(56, 189, 248, 0.05); }
+        .neon-input { background-color: #1f2937; border: 1px solid #374151; color: #ffffff; }
+        .neon-input:focus { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.4); outline: none; }
+        .neon-btn { background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%); box-shadow: 0 0 15px rgba(14, 165, 233, 0.4); transition: all 0.3s ease; }
+        .neon-btn:hover { box-shadow: 0 0 25px rgba(14, 165, 233, 0.7); transform: translateY(-1px); }
         .sidebar { background-color: #0f172a; border-right: 1px solid rgba(56, 189, 248, 0.15); }
-
-        .campo{
-            width: 100%;
-            background-color: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 8px;
-            padding: 10px 12px;
-            color: #e2e8f0;
-            outline: none;
-        }
-
-        .campo:focus{
-            border-color: #38bdf8;
-            box-shadow: 0 0 8px rgba(56,189,248,0.2);
-        }
-
-        .campo::placeholder { color: #64748b; }
-
-        .tabla th{
-            background-color: #1e293b;
-            color: #7dd3fc;
-            padding: 12px;
-            text-align: left;
-        }
-
-        .tabla td{
-            padding: 12px;
-            border-bottom: 1px solid #334155;
-        }
-
-        .tabla tbody tr:hover { background-color: #1e293b; }
-
+        .boton-editar, .boton-eliminar { padding: 8px 12px; border-radius: 8px; margin: 0 6px 4px 0; color: white; }
+        .boton-editar { background-color: #2563eb; }
+        .boton-editar:hover { background-color: #1d4ed8; }
+        .boton-eliminar { background-color: #dc2626; }
+        .boton-eliminar:hover { background-color: #b91c1c; }
+        input[readonly] { opacity: 0.65; }
+        button[hidden] { display: none; }
+        button:disabled { opacity: 0.6; cursor: wait; }
     </style>
 </head>
-
+<!-- Estructura adaptable: columna en móvil y menú lateral en computadora. -->
 <body class="min-h-screen flex flex-col md:flex-row">
-
-    <!-- MENU LATERAL -->
-    <!--Menu Lateral izquier(Sidebar)-->
-   <aside class="sidebar w-full md:w-64 p-5 flex flex-col justify-between shrink-0 " >
-        <div>
-            <div class="flex items-center justify-between mb-8">
-                <h1 class="text-base font-bold text-sky-400"> 🚀 Traductores e Interpretes II </h1>
-                <!-- Boton de login para vista de dispositivos mobiles -->
-                <a href="login.html" class="md:hidden font-bold text-xs bg-sky-500/10 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-lg">Login</a>
-            </div>
-
-            <!-- Enlaces de navegacion del Menu-->
-            <nav class="space-y-2 text-ms">
-                <a href="index.html">
-                    <pan>🏠</pan> <pan>Inicio</pan>
-                </a>
-                <a href="inventario.html" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
-                    <span>📦</span> <pan>Inventario</pan>
-                </a>
-                <a href="personal.html" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
-                    <span>👥</span> <pan>Personal</pan>
-                </a>
-                <a href="proveedores.html" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
-                    <span>🏭</span> <pan>Proveedores</pan>
-                </a>
-            </nav>
+    <aside class="sidebar w-full md:w-64 p-3 shrink-0">
+        <h1 class="text-base font-bold text-sky-400 mb-8">🚀 Traductores e Interpretes II</h1>
+        <nav class="space-y-2 text-base" aria-label="Menú principal">
+            <a href="index.html" class="block py-2">🏠 Inicio</a>
+            <a href="inventario.html"  class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>📦</span><span>Inventario</span></a>
+            <a href="personal.html" aria-current="page" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>👥</span><span>Personal</span></a>
+            <a href="proveedores.html" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>🏭</span><span>Proveedores</span></a>
+        </nav>
             <button id="cerrarSesion" type="button" class="w-full mt-6 flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-300 border border-red-500/30 hover:bg-red-500/10 transition">❌ <span>Cerrar sesión</span></button>
-
-
-        </div>
     </aside>
 
-
-
-
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="flex-1 p-4 md:p-8 min-w-0">
-
-        <header class="mb-8">
-            <h2 class="text-3xl font-bold text-sky-400">
-                🚚 Gestión de Proveedores
-            </h2>
-
-            <p class="text-slate-400 mt-2">
-                Administración y registro de proveedores
-                del mercadito.
-            </p>
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+        <header class="bg-slate-900/60 border-b border-sky-500/10 p-4">
+            <h1 class="text-sm text-slate-400">Gestión de Proveedores en la Nube</h1>
         </header>
+        <main class="flex-1 p-4 md:p-6 grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+            <!-- Formulario de registro con los campos obligatorios del personal. -->
+            <section class="neon-card p-6 rounded-xl">
+                <h2 id="tituloProveedor" class="text-lg font-semibold mb-4 text-sky-400">➕ Registrar Proveedor</h2>
+                <form id="proveedorForm" class="space-y-4">
+                    <div>
+                        <label for="empresa" class="block text-sm font-medium text-slate-400">Nombre de la Empresa</label>
+                        <input type="text" id="empresa" name="empresa" autocomplete="organization" maxlength="100" required class="w-full mt-1 p-2 rounded-lg neon-input">
+                    </div>
+                    <div>
+                        <label for="representante" class="block text-sm font-medium text-slate-400">Representante de la Empresa</label>
+                        <input type="text" id="representante" name="representante" autocomplete="name" maxlength="100" required class="w-full mt-1 p-2 rounded-lg neon-input">
+                    </div>
+                    <div>
+                        <label for="telefono" class="block text-sm font-medium text-slate-400">Telefono de contacto</label>
+                        <input type="text" id="telefono" name="telefono" autocomplete="tel" maxlength="8" required class="w-full mt-1 p-2 rounded-lg neon-input">
+                    </div>
+                    <div>
+                        <label for="direccion_empresa" class="block text-sm font-medium text-slate-400">Dirección de la Empresa</label>
+                        <input type="text" id="direccion_empresa" name="direccion_empresa" autocomplete="street-address" maxlength="200" required class="w-full mt-1 p-2 rounded-lg neon-input">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-slate-400">Correo Electrónico</label>
+                        <input type="email" id="email" name="email" autocomplete="email" maxlength="100" required class="w-full mt-1 p-2 rounded-lg neon-input">
+                    </div>
+                    <button id="btnGuardar" type="submit" class="w-full text-white p-2 rounded-lg font-semibold neon-btn">💾 Guardar Proveedor</button>
+                    <button id="cancelarProveedor" type="button" hidden class="w-full p-2 rounded-lg border border-slate-600 hover:bg-slate-800">Cancelar edición</button>
+                </form>
+            </section>
 
-        <!-- FORMULARIO -->
-        <section class="neon-card p-6 rounded-2xl mb-8">
-
-            <h3 id="tituloFormulario"
-                class="text-xl font-bold text-sky-400 mb-6">
-                ➕ Registrar Proveedor
-            </h3>
-
-            <form id="formProveedor"
-                  class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                <div>
-                    <label class="block mb-2 text-sm">
-                        Código
-                    </label>
-
-                    <input type="text" id="codigo"
-                           class="campo" readonly
-                           placeholder="Se genera automáticamente">
-
+            <!-- El desplazamiento horizontal mantiene la tabla dentro de la pantalla. -->
+            <section class="neon-card p-4 md:p-6 rounded-xl xl:col-span-2 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-lg font-semibold text-sky-400">Proveedores Registrados</h2>
+                        <p id="totalProveedores" class="text-xs text-slate-400 mt-1" aria-live="polite">Consultando registros...</p>
+                    </div>
+                    <input type="search" id="buscarProveedores"
+                           class="w-full md:max-w-xs p-2 rounded-lg neon-input"
+                           placeholder="🔍 Buscar proveedores..."
+                           aria-label="Buscar proveedores">
+                    <button id="recargarProveedores" type="button" class="text-sm text-sky-300 border border-sky-500/30 px-3 py-2 rounded-lg hover:bg-sky-500/10">Actualizar</button>
                 </div>
-
-                <div>
-                    <label class="block mb-2 text-sm">
-                        Empresa *
-                    </label>
-
-                    <input type="text" id="empresa"
-                           class="campo"
-                           placeholder="Nombre de la empresa"
-                           maxlength="150" required>
+                <div class="overflow-x-auto" role="region" aria-label="Listado de proveedores" tabindex="0">
+                    <table class="w-full min-w-[820px] text-left border-collapse text-sm">
+                        <caption class="sr-only">Datos de proveedores registrados en Supabase</caption>
+                        <thead>
+                            <tr class="border-b border-slate-800 text-slate-400">
+                                <th scope="col" class="pb-3 px-3">Empresa</th>
+                                <th scope="col" class="pb-3 px-3">Representante</th>
+                                <th scope="col" class="pb-3 px-3">Teléfono</th>
+                                <th scope="col" class="pb-3 px-3">Dirección</th>
+                                <th scope="col" class="pb-3 px-3">Email</th>
+                                <th scope="col" class="pb-3 px-3">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="proveedoresTableBody" class="divide-y divide-slate-800/60">
+                            <tr><td colspan="6" class="py-6 text-center text-slate-400">Cargando proveedores desde Supabase...</td></tr>
+                        </tbody>
+                    </table>
                 </div>
-
-                <div>
-                    <label class="block mb-2 text-sm">
-                        Representante
-                    </label>
-
-                    <input type="text" id="representante"
-                           class="campo"
-                           placeholder="Nombre del representante o Encargado"
-                           maxlength="150">
-                </div>
-
-                <div>
-                    <label class="block mb-2 text-sm">
-                        Teléfono
-                    </label>
-
-                    <input type="tel" id="telefono"
-                           class="campo"
-                           placeholder="9999-9999"
-                           maxlength="20">
-                </div>
-
-                <div>
-                    <label class="block mb-2 text-sm">
-                        Correo Electrónico
-                    </label>
-
-                    <input type="email" id="email"
-                           class="campo"
-                           placeholder="empresa@correo.com"
-                           maxlength="150">
-                </div>
-
-                <div class="md:col-span-2">
-                    <label class="block mb-2 text-sm">
-                        Dirección de la Empresa
-                    </label>
-
-                    <textarea id="direccion"
-                              class="campo"
-                              rows="3"
-                              placeholder="Dirección completa"></textarea>
-                </div>
-
-                <div class="md:col-span-2 flex flex-wrap gap-3">
-
-                    <button type="submit" id="btnGuardar"
-                            class="neon-btn px-6 py-3
-                                   rounded-lg font-bold text-white">
-                        💾 Guardar Proveedor
-                    </button>
-
-                    <button type="button" id="btnCancelar"
-                            class="bg-slate-700 hover:bg-slate-600
-                                   px-6 py-3 rounded-lg font-bold">
-                        Cancelar
-                    </button>
-
-                </div>
-            </form>
-
-            <p id="mensaje" role="status"
-               aria-live="polite"
-               class="mt-5 text-sm"></p>
-        </section>
-
-        <!-- LISTADO DE PROVEEDORES -->
-        <section class="neon-card p-6 rounded-2xl">
-
-            <div class="flex flex-col md:flex-row
-                        justify-between gap-4 mb-6">
-
-                <h3 class="text-xl font-bold text-sky-400">
-                    📋 Proveedores Registrados
-                </h3>
-
-                <input type="search" id="buscar"
-                       class="campo md:max-w-xs"
-                       placeholder="🔍 Buscar proveedor...">
-            </div>
-
-            <div class="overflow-x-auto">
-
-                <table class="tabla w-full text-sm">
-
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Empresa</th>
-                            <th>Representante</th>
-                            <th>Teléfono</th>
-                            <th>Dirección</th>
-                            <th>Email</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="tablaProveedores">
-                        <tr>
-                            <td colspan="8"
-                                class="text-center text-slate-400">
-                                Cargando proveedores...
-                            </td>
-                        </tr>
-                    </tbody>
-
-                </table>
-
-            </div>
-
-            <p id="totalProveedores"
-               class="text-slate-400 text-sm mt-4"></p>
-
-        </section>
-    </main>
-
-    <!-- JAVASCRIPT / SUPABASE -->
+            </section>
+        </main>
+    </div>
+    <!-- Comparte la conexión de conexion.js con Proveedores. -->
     <script type="module" src="proveedores.js"></script>
-
 </body>
 </html>
