@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Información de contacto, ubicación y horarios de atención de Mercadito Esperanza.">
+    <title>Contacto - Mercadito Esperanza</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Biblioteca SweetAlert2 para alertas estilizadas -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Biblioteca Font Awesome para los iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        /* Estilo general de la página */
+         body { background-color: #0b0f19; color: #e2e8f0; }
+        .neon-card { background-color: #111827; border: 1px solid rgba(56, 189, 248, 0.2); box-shadow: 0 0 15px rgba(56, 189, 248, 0.05); }
+        .sidebar { background-color: #0f172a; border-right: 1px solid rgba(56, 189, 248, 0.15); }
+        .neon-card:hover { transform: translateY(-4px); box-shadow: 0 0 25px rgba(56, 189, 248, 0.5); }
+        .neon-btn { background: linear-gradient(90deg, #0284c7, #0891b2); color: white; padding: 12px 24px; border-radius: 8px; display: inline-block; transition: 0.3s; }
+        .neon-btn:hover { box-shadow: 0 0 20px #38bdf8; }
+        
+        /* Imagen de fondo del encabezado */
+        .banner {
+            background-image: url('mercadito.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Estilo de los campos del formulario */
+        .campo {
+            width: 100%;
+            background-color: #1f2937;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 8px;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        .campo:focus { border-color: #22d3ee; box-shadow: 0 0 8px rgba(34, 211, 238, 0.4); }
+
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+    <aside class="sidebar sticky top-0 z-40 max-h-[40dvh] w-full shrink-0 overflow-y-auto p-3 md:fixed md:inset-y-0 md:left-0 md:max-h-none md:w-64">
+        <h1 class="text-base font-bold text-sky-400 mb-8">🚀 Traductores e Interpretes II</h1>
+        <nav class="space-y-2 text-base" aria-label="Menú principal">
+            <a href="index.html" class="block py-2">🏠 Inicio</a>
+            <a href="inventario.html"  class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>📦</span><span>Inventario</span></a>
+            <a href="personal.html" aria-current="page" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>👥</span><span>Personal</span></a>
+            <a href="proveedores.html" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>🏭</span><span>Proveedores</span></a>
+            <a href="contacto.html" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>📞</span><span>Contacto</span></a>
+        </nav>
+            <button id="cerrarSesion" type="button" class="w-full mt-6 flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-300 border border-red-500/30 hover:bg-red-500/10 transition">❌ <span>Cerrar sesión</span></button>
+    </aside>
+
+    <main class="flex-1 min-w-0 md:ml-64">
+        <!-- ENCABEZADO DE CONTACTO -->
+        <section class="banner text-center py-32 sm:py-48 px-12"></section>
+
+        <!-- INFORMACIÓN DE LA EMPRESA -->
+        <section class="max-w-7xl mx-auto px-4 py-8 sm:px-8">
+
+            <h2 class="text-3xl font-bold text-cyan-400 text-center mb-3">
+                Información de contacto
+            </h2>
+
+            <p class="text-gray-400 text-center mb-10">
+                Conoce nuestros diferentes medios de atención.
+                En Mercadito Esperanza estamos comprometidos con brindar
+                un servicio de calidad. Estamos a tu disposición
+                para atender tus consultas, solicitudes y sugerencias.
+            </p>
+
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 lg:gap-6">
+                <!-- TARJETA DE TELÉFONO -->
+                <div class="neon-card min-w-0 rounded-xl p-2 text-center text-xs [overflow-wrap:anywhere] sm:p-4 sm:text-sm lg:p-6 lg:text-base">
+
+                    <i class="fa-solid fa-phone mb-3 text-xl text-cyan-400 lg:mb-5 lg:text-4xl"></i>
+                    <h3 class="mb-3 text-sm font-bold text-cyan-400 lg:mb-4 lg:text-xl">Teléfono</h3>
+                    <p class="text-gray-300 mb-2">Atención al cliente</p>
+                    <p class="mb-3 font-bold lg:mb-5 lg:text-lg">+504 2280-3030</p>
+                    <!-- Enlace para realizar llamadas -->
+                    <a href="tel:+50422803030" class="neon-btn !px-2 !py-2 lg:!px-6 lg:!py-3">
+                        <i class="fa-solid fa-phone"></i> Llamar ahora</a>
+
+                </div>
+
+                <!-- TARJETA DE CORREO ELECTRÓNICO -->
+                <div class="neon-card min-w-0 rounded-xl p-2 text-center text-xs [overflow-wrap:anywhere] sm:p-4 sm:text-sm lg:p-6 lg:text-base">
+
+                    <i class="fa-solid fa-envelope mb-3 text-xl text-cyan-400 lg:mb-5 lg:text-4xl"></i>
+                    <h3 class="mb-3 text-sm font-bold text-cyan-400 lg:mb-4 lg:text-xl">Correo electrónico</h3>
+                    <p class="text-gray-300 mb-2">Consultas y sugerencias</p>
+                    <p class="text-cyan-300 break-all mb-5">mercaditoesperanza@gmail.com</p>
+
+                    <button onclick="mostrarCorreo()" class="neon-btn !px-2 !py-2 lg:!px-6 lg:!py-3">
+                        <i class="fa-solid fa-envelope"></i> Enviar correo</button>
+
+                </div>
+
+                <!-- TARJETA DE HORARIOS -->
+                <div class="neon-card min-w-0 rounded-xl p-2 text-center text-xs [overflow-wrap:anywhere] sm:p-4 sm:text-sm lg:p-6 lg:text-base">
+                    <i class="fa-solid fa-clock mb-3 text-xl text-cyan-400 lg:mb-5 lg:text-4xl"></i>
+                    <h3 class="mb-3 text-sm font-bold text-cyan-400 lg:mb-4 lg:text-xl">Horarios de atención</h3>
+                    <p class="font-bold text-gray-200">Lunes a viernes</p>
+                    <p class="text-gray-300 mb-3">8:00 a. m. - 5:00 p. m.</p>
+                    <p class="font-bold text-gray-200">Sábados</p>
+                    <p class="text-gray-300 mb-3">8:00 a. m. - 2:00 p. m.</p>
+                    <p class="text-red-400">Domingos: Cerrado</p>
+                    <p id="estadoAtencion" class="mt-4 text-sm font-semibold text-slate-400"></p>
+                </div>
+
+            </div>
+
+        </section>
+<!---------------------------->
+        <section class="max-w-7xl mx-auto px-4 pb-6 sm:px-8" aria-labelledby="titulo-mapa">
+            <div class="neon-card rounded-xl p-4 sm:p-6">
+
+                <div class=" p-6 text-center"><i class="fa-solid fa-location-dot text-4xl text-cyan-400 mb-5"></i>
+                    <h3 class="text-xl font-bold text-cyan-400 mb-4 text-center"> Nuestra ubicación</h3>
+                    <p class="text-gray-300 mb-5">
+                        Anillo Periférico, contiguo a la PDI.
+                        Tegucigalpa, Francisco Morazán, Honduras.
+                    </p>
+
+                    <!-- Enlace de búsqueda en Google Maps -->
+                    <a href="https://www.google.com/maps/search/?api=1&query=PDI+Anillo+Periferico+Tegucigalpa+Honduras"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="neon-btn">
+                        <i class="fa-solid fa-map"></i> Ver ubicación
+                    </a>
+
+                </div>
+                <iframe
+                    title="Mapa del Anillo Periférico, contiguo a la PDI, Tegucigalpa"
+                    src="https://www.google.com/maps?q=PDI+Anillo+Periferico+Tegucigalpa+Honduras&amp;output=embed"
+                    class="block h-72 w-full rounded-lg border border-slate-700 sm:h-96"
+                    loading="lazy"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen></iframe>
+            <!-- TARJETA DE UBICACIÓN -->
+                <div class=" rounded-xl p-5 sm:p-8 text-center">
+                <i class="fa-solid fa-headset text-5xl text-cyan-400 mb-4"></i>
+                <h2 class="text-2xl font-bold text-cyan-400 mb-4">Contamos con servicio de atención al cliente</h2>
+                <p class="text-gray-300 max-w-3xl mx-auto">
+                    Nuestro equipo está disponible para brindarte
+                    información sobre nuestros productos, disponibilidad
+                    de mercancía, precios, compras, proveedores,
+                    reclamos y sugerencias.
+
+                    Trabajamos para ofrecerte una atención
+                    eficiente, cordial y personalizada.
+                </p>
+            </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DE ATENCIÓN AL CLIENTE -->
+        
+
+        <!-- FORMULARIO DE CONTACTO -->
+        <section class="max-w-3xl mx-auto px-4 py-8 sm:px-8">
+            <div class="neon-card rounded-xl p-5 sm:p-8">
+                <h2 class="text-3xl font-bold text-cyan-400 text-center mb-3">Envíanos un mensaje</h2>
+                <p class="text-gray-400 text-center mb-8">
+                    Completa el siguiente formulario para
+                    comunicarte con nosotros.
+                </p>
+
+                <form id="formContacto">
+                    <!-- Campo nombre completo -->
+                    <label for="nombre" class="block mb-2">
+                        <i class="fa-solid fa-user text-cyan-400"></i> Nombre completo:</label>
+                    <input type="text"
+                           id="nombre"
+                           class="campo"
+                           placeholder="Ingresa tu nombre completo"
+                           required>
+
+                    <!-- Campo correo electrónico -->
+                    <label for="correo" class="block mb-2"><i class="fa-solid fa-envelope text-cyan-400"></i> Correo electrónico:</label>
+
+                    <input type="email"
+                           id="correo"
+                           class="campo"
+                           placeholder="ejemplo@correo.com"
+                           required>
+
+                    <!-- Campo teléfono opcional -->
+                    <label for="telefono" class="block mb-2"><i class="fa-solid fa-phone text-cyan-400"></i> Teléfono (opcional):</label>
+
+                    <input type="tel"
+                           id="telefono"
+                           class="campo"
+                           placeholder="Ingresa tu número de teléfono">
+
+                    <!-- Selección del motivo de contacto -->
+                    <label for="asunto" class="block mb-2">
+                        <i class="fa-solid fa-list text-cyan-400"></i> Asunto:</label>
+                    <select id="asunto" class="campo" required>
+                        <option value="">Selecciona el motivo de contacto</option>
+                        <option value="Consulta de productos">Consulta de productos</option>
+                        <option value="Información de precios">Información de precios</option>
+                        <option value="Proveedores">Proveedores</option>
+                        <option value="Reclamos">Reclamos</option>
+                        <option value="Sugerencias">Sugerencias</option>
+                        <option value="Otros">Otros</option>
+                    </select>
+
+                    <!-- Campo mensaje -->
+                    <label for="mensaje" class="block mb-2">
+                        <i class="fa-solid fa-comment text-cyan-400"></i> Mensaje:
+                    </label>
+                    <textarea id="mensaje"
+                              rows="5"
+                              class="campo"
+                              placeholder="Escribe tu consulta o sugerencia..."
+                              required></textarea>
+
+                    <!-- Botón para enviar el formulario -->
+                    <button type="submit" class="neon-btn w-full">
+                        <i class="fa-solid fa-paper-plane"></i> Enviar mensaje
+                    </button>
+                    <p class="text-gray-400 text-sm text-center mt-4">
+                        Formulario de contacto ¡Escribenos!
+                    </p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <!-- PIE DE PÁGINA -->
+        <footer class="bg-gray-900 border-t border-cyan-800 text-center p-8">
+            <h3 class="text-xl font-bold text-cyan-400 mb-3">
+                <i class="fa-solid fa-cart-shopping"></i> Mercadito Esperanza
+            </h3>
+            <p class="text-gray-300 mb-2">Anillo Periférico, Tegucigalpa, Honduras.</p>
+            <p class="text-gray-400 mb-2">Teléfono: +504 2280-3030</p>
+            <p class="text-gray-400 mb-3">Proyecto Universitario | UPH</p>
+            <p class="text-gray-500 text-sm">© 2026 Todos los derechos reservados.</p>
+        </footer>
+
+    </main>
+
+    <script src="contacto.js"></script>
+   
+</body>
+
+</html>
