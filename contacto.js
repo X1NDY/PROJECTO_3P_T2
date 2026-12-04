@@ -1,19 +1,4 @@
-const botonMenuContacto = document.getElementById("alternarMenuContacto");
-const panelMenuContacto = document.getElementById("panelMenuContacto");
-
-botonMenuContacto.addEventListener("click", () => {
-    const abierto = botonMenuContacto.getAttribute("aria-expanded") === "true";
-    botonMenuContacto.setAttribute("aria-expanded", String(!abierto));
-    panelMenuContacto.classList.toggle("hidden", abierto);
-});
-
-document.addEventListener("keydown", evento => {
-    if (evento.key === "Escape" && botonMenuContacto.offsetWidth &&
-        botonMenuContacto.getAttribute("aria-expanded") === "true") {
-        botonMenuContacto.click();
-        botonMenuContacto.focus();
-    }
-});
+// Función para mostrar Disponibilidad de atención al cliente según el horario de la empresa
 
 document.addEventListener("DOMContentLoaded", () => {
     const estado = document.getElementById("estadoAtencion");
@@ -34,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     estado.className = `mt-4 text-sm font-semibold ${abre ? "text-emerald-400" : "text-slate-400"}`;
 });
 
-// Función reutilizable para mostrar alertas estilizadas
+// Función reutilizable para mostrar alertas estilizadas CON SweetAlert2
         function mostrarAlerta(tipo, titulo, mensaje, opciones = {}) {
 
             Swal.fire({
