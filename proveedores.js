@@ -30,28 +30,6 @@ function editarProveedor(proveedor) {
     document.getElementById("empresa").focus();
 }
 
-async function eliminarProveedor(proveedor) {
-    if (guardando || !confirm(`¿Deseas eliminar a ${proveedor.empresa} (${proveedor.codigo})?`)) return;
-    guardando = true;
-    document.getElementById("btnGuardar").disabled = true;
-    document.getElementById("cancelarProveedor").disabled = true;
-    try {
-        const { data, error } = await supabaseClient.from("proveedores")
-            .delete().eq("codigo", proveedor.codigo).select("codigo");
-        if (error) throw error;
-        if (!data?.length) throw new Error("No se eliminó el registro. Actualiza el listado y verifica los permisos.");
-        if (codigoEditando === proveedor.codigo) cancelarEdicionProveedor();
-        mostrarNotificacion("Proveedor eliminado correctamente.");
-        await cargarProveedores();
-    } catch (error) {
-        mostrarNotificacion("Error al eliminar: " + error.message, "error");
-    } finally {
-        guardando = false;
-        document.getElementById("btnGuardar").disabled = false;
-        document.getElementById("cancelarProveedor").disabled = false;
-    }
-}
-
 /* ==========================================================================
    PASO 2: NOTIFICACIONES VISUALES NEÓN
    ========================================================================== */
@@ -69,6 +47,55 @@ function mostrarNotificacion(mensaje, tipo = "success") {
         notificacion.style.opacity = "0";
         setTimeout(() => notificacion.remove(), 300);
     }, 4000);
+}
+
+function confirmarEliminacionProveedor(proveedor) {
+    const dialogo = document.createElement("dialog");
+    dialogo.className = "m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-red-500/50 bg-slate-900 p-6 text-slate-200 shadow-2xl backdrop:bg-slate-950/75";
+    dialogo.setAttribute("aria-labelledby", "tituloEliminarProveedor");
+    dialogo.setAttribute("aria-describedby", "mensajeEliminarProveedor");
+    dialogo.innerHTML = '<h2 id="tituloEliminarProveedor" class="mb-3 text-xl font-bold text-red-300">Eliminar proveedor</h2>' +
+        '<p id="mensajeEliminarProveedor"></p>' +
+        '<form method="dialog" class="mt-6 flex flex-wrap justify-end gap-3">' +
+        '<button value="cancelar" autofocus class="rounded-lg bg-slate-700 px-4 py-2 hover:bg-slate-600">Cancelar</button>' +
+        '<button value="eliminar" class="boton-eliminar">Eliminar</button>' +
+        '</form>';
+    dialogo.querySelector("#mensajeEliminarProveedor").textContent =
+        '¿Deseas eliminar a ' + proveedor.empresa + ' (' + proveedor.codigo + ')?';
+
+    document.body.appendChild(dialogo);
+    dialogo.showModal();
+
+    return new Promise(resolve => {
+        dialogo.addEventListener("close", () => {
+            const confirmado = dialogo.returnValue === "eliminar";
+            dialogo.remove();
+            resolve(confirmado);
+        }, { once: true });
+    });
+}
+//--------------------------------------------------------------------------
+async function eliminarProveedor(proveedor) {
+    if (guardando) return;
+    guardando = true;
+    document.getElementById("btnGuardar").disabled = true;
+    document.getElementById("cancelarProveedor").disabled = true;
+    try {
+        if (!(await confirmarEliminacionProveedor(proveedor))) return;
+        const { data, error } = await supabaseClient.from("proveedores")
+            .delete().eq("codigo", proveedor.codigo).select("codigo");
+        if (error) throw error;
+        if (!data?.length) throw new Error("No se eliminó el registro. Actualiza el listado y verifica los permisos.");
+        if (codigoEditando === proveedor.codigo) cancelarEdicionProveedor();
+        mostrarNotificacion("Proveedor eliminado correctamente.");
+        await cargarProveedores();
+    } catch (error) {
+        mostrarNotificacion("Error al eliminar: " + error.message, "error");
+    } finally {
+        guardando = false;
+        document.getElementById("btnGuardar").disabled = false;
+        document.getElementById("cancelarProveedor").disabled = false;
+    }
 }
 
 /* ==========================================================================
