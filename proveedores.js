@@ -4,6 +4,21 @@
    ========================================================================== */
 import { supabase as supabaseClient } from "./conexion.js";
 
+const botonMenu = document.getElementById("alternarMenuProveedores");
+const panelMenu = document.getElementById("panelMenuProveedores");
+
+botonMenu.addEventListener("click", () => {
+    const menuAbierto = panelMenu.classList.toggle("hidden") === false;
+    botonMenu.setAttribute("aria-expanded", String(menuAbierto));
+});
+
+panelMenu.querySelectorAll("a").forEach(enlace => {
+    enlace.addEventListener("click", () => {
+        panelMenu.classList.add("hidden");
+        botonMenu.setAttribute("aria-expanded", "false");
+    });
+});
+
 let codigoEditando = null;
 let guardando = false;
 let proveedoresRegistrados = [];

@@ -4,7 +4,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="auth.js"></script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Proveedores - Sistema de Inventario</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -27,19 +27,28 @@
 </head>
 <!-- Estructura adaptable: columna en móvil y menú lateral en computadora. -->
 <body class="min-h-screen flex flex-col md:flex-row">
-    <aside class="sidebar w-full md:w-64 p-3 shrink-0">
-        <h1 class="text-base font-bold text-sky-400 mb-8">🚀 Traductores e Interpretes II</h1>
-        <nav class="space-y-2 text-base" aria-label="Menú principal">
-            <a href="index.html" class="block py-2">🏠 Inicio</a>
-            <a href="inventario.html"  class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>📦</span><span>Inventario</span></a>
-            <a href="personal.html" aria-current="page" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>👥</span><span>Personal</span></a>
-            <a href="proveedores.html" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>🏭</span><span>Proveedores</span></a>
-            <a href="contacto.html" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>📞</span><span>Contacto</span></a>
-        </nav>
+    <aside class="sidebar sticky top-0 z-40 w-full shrink-0 border-b border-sky-400/15 px-3 py-2 md:fixed md:inset-y-0 md:left-0 md:w-64 md:overflow-y-auto md:border-b-0 md:p-3">
+        <div class="flex items-center justify-between gap-3 md:mb-8">
+            <h1 class="text-sm font-bold leading-tight text-sky-400 md:text-base">🚀 Traductores e Interpretes II</h1>
+            <button id="alternarMenuProveedores" type="button" aria-controls="panelMenuProveedores" aria-expanded="false"
+                    class="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-sky-400/30 px-3 text-sm font-semibold text-sky-300 hover:bg-sky-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 md:hidden">
+                <span aria-hidden="true">☰</span>
+                Menú
+            </button>
+        </div>
+        <div id="panelMenuProveedores" class="sidebar absolute inset-x-0 top-full hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-sky-400/15 p-3 shadow-xl md:static md:block md:max-h-none md:overflow-visible md:border-0 md:p-0 md:shadow-none">
+            <nav class="space-y-2 text-base" aria-label="Menú principal">
+                <a href="index.html" class="flex items-center gap-4 rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200">🏠 Inicio</a>
+                <a href="inventario.html" class="flex items-center gap-4 rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>📦</span><span>Inventario</span></a>
+                <a href="personal.html" class="flex items-center gap-4 rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>👥</span><span>Personal</span></a>
+                <a href="proveedores.html" aria-current="page" class="flex items-center gap-4 rounded-lg bg-sky-500/10 px-3 py-2.5 text-sky-300"><span>🏭</span><span>Proveedores</span></a>
+                <a href="contacto.html" class="flex items-center gap-4 rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>📞</span><span>Contacto</span></a>
+            </nav>
             <button id="cerrarSesion" type="button" class="w-full mt-6 flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-300 border border-red-500/30 hover:bg-red-500/10 transition">❌ <span>Cerrar sesión</span></button>
+        </div>
     </aside>
 
-    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen md:ml-64">
         <header class="bg-slate-900/60 border-b border-sky-500/10 p-4">
             <h1 class="text-sm text-slate-400">Gestión de Proveedores en la Nube</h1>
         </header>
