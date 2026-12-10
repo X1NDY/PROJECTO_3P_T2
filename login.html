@@ -58,6 +58,11 @@
         SUPABASE_ANON_KEY
 );
 
+// Conservar la sesión evita pedir credenciales al volver a Gestión.
+if (localStorage.getItem("sesion_usuarios") || sessionStorage.getItem("sesion_usuarios")) {
+    window.location.replace("gestion.html");
+}
+
 const loginForm = document.getElementById("loginForm");
 const botonLogin = loginForm.querySelector('button[type="submit"]');
 
@@ -91,13 +96,13 @@ loginForm.addEventListener("submit", async (event) => {
 
         localStorage.removeItem("sesion_usuarios");
         sessionStorage.removeItem("sesion_usuarios");
-        const almacenamiento = recordar ? localStorage : sessionStorage;
-        almacenamiento.setItem("sesion_usuarios", data.token);
+        localStorage.setItem("sesion_usuarios", data.token);
+        sessionStorage.removeItem("sesion_usuarios");
         document.getElementById("password").value = "";
 
         message.textContent = "¡Inicio de sesión exitoso!";
         message.style.color = "#34d399";
-        window.location.replace("index.html");
+        window.location.replace("gestion.html");
     } catch (error) {
         message.textContent = "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.";
         message.style.color = "#f87171";
