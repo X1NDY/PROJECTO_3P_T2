@@ -17,7 +17,7 @@ function entorno() {
         setAttribute() {}, focus() {}, scrollIntoView() {}, remove() {} });
     const nodes = Object.fromEntries([...campos, 'personalForm', 'guardarPersonal',
         'cancelarPersonal', 'tituloPersonal', 'personalTableBody', 'recargarPersonal',
-        'totalPersonal', 'buscarPersonal'].map(id => [id, element()]));
+        'totalPersonal', 'buscarPersonal', 'imagen_url'].map(id => [id, element()]));
     nodes.personalForm.reset = () => campos.forEach(campo => nodes[campo].value = '');
     nodes.personalForm.reportValidity = () => true;
     const calls = [];
@@ -59,7 +59,7 @@ const remove = env => vm.runInContext(`eliminarPersonal(${JSON.stringify(persona
 test('muestra acciones, edita por identidad original y permite cancelar', async () => {
     const env = entorno();
     await settle();
-    assert.equal(env.nodes.personalTableBody.children[0].children.length, 6);
+    assert.equal(env.nodes.personalTableBody.children[0].children.length, 7);
     edit(env);
     assert.equal(env.nodes.identidad.readOnly, true);
     campos.forEach(campo => assert.equal(env.nodes[campo].value, persona[campo]));
@@ -124,7 +124,7 @@ test('busca personal, muestra coincidencias y conserva el filtro al actualizar',
         buscar.value = texto;
         buscar.listeners.input();
         assert.equal(env.nodes.totalPersonal.textContent, '1 de 1 registros');
-        assert.equal(env.nodes.personalTableBody.children[0].children.length, 6);
+        assert.equal(env.nodes.personalTableBody.children[0].children.length, 7);
     }
     buscar.value = 'sin coincidencias';
     buscar.listeners.input();
@@ -135,5 +135,5 @@ test('busca personal, muestra coincidencias y conserva el filtro al actualizar',
     buscar.value = '';
     buscar.listeners.input();
     assert.equal(env.nodes.totalPersonal.textContent, '1 registros');
-    assert.equal(env.nodes.personalTableBody.children[0].children.length, 6);
+    assert.equal(env.nodes.personalTableBody.children[0].children.length, 7);
 });

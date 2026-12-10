@@ -11,6 +11,7 @@ const camposPersonal = ["identidad", "nombres", "apellidos", "genero", "telefono
 
 function cancelarEdicionPersonal() {
     document.getElementById("personalForm").reset();
+    document.getElementById("imagen_url").value = "";
     identidadEditando = null;
     document.getElementById("identidad").readOnly = false;
     document.getElementById("tituloPersonal").textContent = "➕ Registrar Personal";
@@ -24,6 +25,7 @@ function editarPersonal(persona) {
     camposPersonal.forEach(campo => {
         document.getElementById(campo).value = persona[campo] ?? "";
     });
+    document.getElementById("imagen_url").value = persona.imagen_url ?? "";
     document.getElementById("identidad").readOnly = true;
     document.getElementById("tituloPersonal").textContent = "✏️ Editar Personal";
     document.getElementById("guardarPersonal").textContent = "Actualizar Personal";
@@ -81,7 +83,7 @@ function mostrarEstadoTabla(mensaje, esError = false) {
     const tableBody = document.getElementById("personalTableBody");
     const fila = document.createElement("tr");
     const celda = document.createElement("td");
-    celda.colSpan = 6;
+    celda.colSpan = 7;
     celda.className = `py-6 text-center ${esError ? "text-red-400" : "text-slate-400"}`;
     celda.textContent = mensaje;
     fila.appendChild(celda);
@@ -107,6 +109,14 @@ function mostrarPersonal() {
     personal.forEach(persona => {
         const fila = document.createElement("tr");
         fila.className = "border-b border-slate-800/60 hover:bg-slate-800/30 transition";
+        const fotoCelda = document.createElement('td');
+        fotoCelda.className = 'p-2';
+        const foto = document.createElement('img');
+        foto.src = persona.imagen_url || 'mercadito.jpg';
+        foto.alt = `Foto de ${persona.nombres} ${persona.apellidos}`;
+        foto.className = 'w-12 h-12 object-cover rounded-lg';
+        fotoCelda.appendChild(foto);
+        fila.appendChild(fotoCelda);
         const valores = [persona.identidad, `${persona.nombres} ${persona.apellidos}`,
             persona.genero, persona.telefono, persona.direccion];
         // Nombres y apellidos se muestran juntos.
@@ -146,7 +156,7 @@ async function cargarPersonal() {
         if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
         const { data: personal, error } = await supabaseClient
             .from("personal")
-            .select("identidad, nombres, apellidos, genero, telefono, direccion")
+            .select("identidad, nombres, apellidos, genero, telefono, direccion, imagen_url")
             .order("apellidos", { ascending: true });
         if (error) throw error;
         personalRegistrado = personal || [];
@@ -180,6 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
         }
+        persona.imagen_url = document.getElementById("imagen_url").value.trim() || null;
         guardando = true;
         boton.disabled = true;
         document.getElementById("cancelarPersonal").disabled = true;

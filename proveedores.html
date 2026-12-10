@@ -78,6 +78,7 @@
                         <input type="email" id="email" name="email" autocomplete="email" maxlength="100" required class="w-full mt-1 p-2 rounded-lg neon-input">
                     </div>
                     <button id="btnGuardar" type="submit" class="w-full text-white p-2 rounded-lg font-semibold neon-btn">💾 Guardar Proveedor</button>
+                    <div><label for="imagen_url" class="block text-sm text-slate-400">Foto o logotipo (URL pública)</label><input id="imagen_url" type="url" class="w-full mt-1 p-2 rounded-lg neon-input" placeholder="https://..."></div>
                     <button id="cancelarProveedor" type="button" hidden class="w-full p-2 rounded-lg border border-slate-600 hover:bg-slate-800">Cancelar edición</button>
                 </form>
             </section>
@@ -100,6 +101,7 @@
                         <caption class="sr-only">Datos de proveedores registrados en Supabase</caption>
                         <thead>
                             <tr class="border-b border-slate-800 text-slate-400">
+                                <th scope="col" class="pb-3 px-3">Foto</th>
                                 <th scope="col" class="pb-3 px-3">Empresa</th>
                                 <th scope="col" class="pb-3 px-3">Representante</th>
                                 <th scope="col" class="pb-3 px-3">Teléfono</th>

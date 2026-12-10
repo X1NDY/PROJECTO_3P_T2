@@ -42,7 +42,7 @@ async function cargarInventario() {
     mostrarEstado("Cargando inventario...");
     try {
         if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
-        const { data, error } = await supabaseClient.from("inventario").select("codigo, nombre, cantidad, precio").order("codigo", { ascending: false });
+        const { data, error } = await supabaseClient.from("inventario").select("codigo, nombre, cantidad, precio, descripcion, imagen_url").order("codigo", { ascending: false });
         if (error) throw error;
         if (!data || data.length === 0) {
             mostrarEstado("No hay productos registrados.");
@@ -59,6 +59,11 @@ async function cargarInventario() {
                 celda.textContent = valor;
                 fila.appendChild(celda);
             }
+            const miniatura = document.createElement('img');
+            miniatura.src = producto.imagen_url || 'mercadito.jpg';
+            miniatura.alt = `Foto de ${producto.nombre}`;
+            miniatura.className = 'w-12 h-12 object-cover rounded-lg mb-1';
+            fila.firstChild.prepend(miniatura);
             const acciones = document.createElement("td");
             acciones.className = "py-3 px-2 text-center space-x-2";
             for (const [texto, accion] of [
@@ -96,8 +101,8 @@ function cancelarEdicion() {
 
 function prepararEdicion(producto) {
     codigoProductoEditando = producto.codigo;
-    for (const campo of ["nombre", "cantidad", "precio"]) {
-        document.getElementById(campo).value = producto[campo];
+    for (const campo of ["nombre", "cantidad", "precio", "descripcion", "imagen_url"]) {
+        document.getElementById(campo).value = producto[campo] ?? "";
     }
     botonGuardar.textContent = "Actualizar Producto";
     botonCancelar.hidden = false;
@@ -121,7 +126,7 @@ formulario.addEventListener("submit", async evento => {
     botonGuardar.textContent = "Guardando...";
     try {
         if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
-        const producto = { nombre, cantidad, precio };
+        const producto = { nombre, cantidad, precio, descripcion: document.getElementById("descripcion").value.trim(), imagen_url: document.getElementById("imagen_url").value.trim() || null };
         const consulta = codigoProductoEditando === null
             ? supabaseClient.from("inventario").insert([producto]).select("codigo")
             : supabaseClient.from("inventario").update(producto).eq("codigo", codigoProductoEditando).select("codigo");

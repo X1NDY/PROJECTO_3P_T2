@@ -26,6 +26,7 @@ const camposProveedor = ["empresa", "representante", "telefono", "direccion_empr
 
 function cancelarEdicionProveedor() {
     document.getElementById("proveedorForm").reset();
+    document.getElementById("imagen_url").value = "";
     codigoEditando = null;
     document.getElementById("tituloProveedor").textContent = "➕ Registrar Proveedor";
     document.getElementById("btnGuardar").textContent = "💾 Guardar Proveedor";
@@ -38,6 +39,7 @@ function editarProveedor(proveedor) {
     camposProveedor.forEach(campo => {
         document.getElementById(campo).value = proveedor[campo] ?? "";
     });
+    document.getElementById("imagen_url").value = proveedor.imagen_url ?? "";
     document.getElementById("tituloProveedor").textContent = "✏️ Editar Proveedor";
     document.getElementById("btnGuardar").textContent = "Actualizar Proveedor";
     document.getElementById("cancelarProveedor").hidden = false;
@@ -121,7 +123,7 @@ function mostrarEstadoTabla(mensaje, esError = false) {
     const tableBody = document.getElementById("proveedoresTableBody");
     const fila = document.createElement("tr");
     const celda = document.createElement("td");
-    celda.colSpan = 6;
+    celda.colSpan = 7;
     celda.className = `py-6 text-center ${esError ? "text-red-400" : "text-slate-400"}`;
     celda.textContent = mensaje;
     fila.appendChild(celda);
@@ -146,6 +148,14 @@ function mostrarProveedores() {
     proveedores.forEach(proveedor => {
         const fila = document.createElement("tr");
         fila.className = "border-b border-slate-800/60 hover:bg-slate-800/30 transition";
+        const fotoCelda = document.createElement('td');
+        fotoCelda.className = 'p-2';
+        const foto = document.createElement('img');
+        foto.src = proveedor.imagen_url || 'mercadito.jpg';
+        foto.alt = `Logotipo de ${proveedor.empresa}`;
+        foto.className = 'w-12 h-12 object-cover rounded-lg';
+        fotoCelda.appendChild(foto);
+        fila.appendChild(fotoCelda);
         const valores = [proveedor.empresa, proveedor.representante, proveedor.telefono, proveedor.direccion_empresa, proveedor.email];
         valores.forEach(valor => {
             const celda = document.createElement("td");
@@ -183,7 +193,7 @@ async function cargarProveedores() {
         if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
         const { data: proveedores, error } = await supabaseClient
             .from("proveedores")
-            .select("codigo, empresa, representante, telefono, direccion_empresa, email")
+            .select("codigo, empresa, representante, telefono, direccion_empresa, email, imagen_url")
             .order("empresa", { ascending: true });
         if (error) throw error;
         proveedoresRegistrados = proveedores || [];
@@ -217,6 +227,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
         }
+        proveedor.imagen_url = document.getElementById("imagen_url").value.trim() || null;
         guardando = true;
         boton.disabled = true;
         document.getElementById("cancelarProveedor").disabled = true;

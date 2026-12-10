@@ -1,5 +1,28 @@
-const db=window.supabase?.createClient('https://nakggxqpmnyiufhtwscn.supabase.co','sb_publishable_jdbt3wTQ1HiNcYjDcYzerQ_xLmvNN9P');
-const lista=document.getElementById('catalogo'),estado=document.getElementById('estado');let carrito=JSON.parse(localStorage.getItem('carrito_mercadito')||'[]');
-function tarjeta(x){const a=document.createElement('article');a.className='card rounded-2xl overflow-hidden';a.innerHTML=`<img src="${x.imagen_url||'mercadito.jpg'}" alt="" class="w-full h-44 object-cover"><div class="p-5"><p class="text-xs uppercase tracking-widest text-[#f28c28] font-bold"></p><h2 class="font-black text-xl mt-2"></h2><p class="text-slate-600 mt-2 min-h-12"></p><div class="mt-4 flex justify-between items-center"><strong class="text-[#1f6f4a]">${x.precio?`L ${Number(x.precio).toFixed(2)}`:'Consultar'}</strong><button class="btn">Comprar</button></div></div>`;a.querySelector('p').textContent=x.categoria||'Mercadito';a.querySelector('h2').textContent=x.nombre;a.querySelector('p:nth-of-type(2)').textContent=x.descripcion||'Producto disponible en nuestro mercadito.';a.querySelector('button').onclick=()=>{carrito.push({id:x.id,nombre:x.nombre,precio:x.precio});localStorage.setItem('carrito_mercadito',JSON.stringify(carrito));estado.textContent=`${x.nombre} fue agregado al carrito. Puedes consultar tu pedido por Contacto.`};return a}
-const carritoBtn=document.createElement('button');carritoBtn.className='fixed bottom-5 right-5 btn shadow-xl';carritoBtn.textContent=`🛒 Carrito (${carrito.length})`;carritoBtn.onclick=()=>{estado.textContent=carrito.length?`Tienes ${carrito.length} producto(s). Escríbenos desde Contacto para confirmar tu compra.`:'Tu carrito está vacío.'};document.body.appendChild(carritoBtn);
-async function cargar(){try{if(!db)throw Error();const{data,error}=await db.from('servicios').select('id,nombre,descripcion,categoria,precio,imagen_url').eq('activo',true).order('orden').order('created_at',{ascending:false});if(error)throw error;lista.replaceChildren(...(data||[]).map(tarjeta));estado.textContent=data?.length?'Explora nuestra oferta.':'Próximamente publicaremos nuestro catálogo.'}catch(e){estado.textContent='No se pudo cargar el catálogo. Ejecuta supabase_servicios.sql y vuelve a intentar.'}}cargar();
+// El catálogo público consulta exclusivamente la vista comercial del inventario.
+const clienteCatalogo=window.supabase?.createClient('https://nakggxqpmnyiufhtwscn.supabase.co','sb_publishable_jdbt3wTQ1HiNcYjDcYzerQ_xLmvNN9P');
+const catalogo=document.getElementById('catalogo'),estado=document.getElementById('estado');
+function tarjeta(producto){
+    const articulo=document.createElement('article');
+    articulo.className='card rounded-2xl overflow-hidden';
+    const imagen=document.createElement('img');
+    imagen.src=producto.imagen_url||'mercadito.jpg';
+    imagen.alt=`Foto de ${producto.nombre}`;
+    imagen.loading='lazy';imagen.className='w-full h-48 object-cover';
+    imagen.onerror=()=>{imagen.onerror=null;imagen.src='mercadito.jpg'};
+    const contenido=document.createElement('div');contenido.className='p-5';
+    const nombre=document.createElement('h2');nombre.className='font-black text-xl';nombre.textContent=producto.nombre;
+    const descripcion=document.createElement('p');descripcion.className='text-slate-600 mt-2 min-h-12';descripcion.textContent=producto.descripcion||'Disponible en nuestro mercadito.';
+    const precio=document.createElement('strong');precio.className='block text-[#1f6f4a] mt-4';precio.textContent=`L ${Number(producto.precio).toFixed(2)}`;
+    const consulta=document.createElement('a');consulta.href='contacto.html';consulta.className='btn inline-block mt-4';consulta.textContent='Consultar producto';
+    contenido.append(nombre,descripcion,precio,consulta);articulo.append(imagen,contenido);return articulo;
+}
+async function cargarCatalogo(){
+    try{
+        if(!clienteCatalogo)throw Error('Sin conexión');
+        const {data,error}=await clienteCatalogo.from('catalogo_inventario').select('codigo,nombre,descripcion,precio,imagen_url').order('codigo',{ascending:false});
+        if(error)throw error;
+        catalogo.replaceChildren(...(data||[]).map(tarjeta));
+        estado.textContent=data?.length?'Consulta nuestros productos disponibles.':'Todavía no hay productos disponibles.';
+    }catch(error){console.error('Catálogo:',error);estado.textContent='No se pudo cargar el catálogo. Inténtalo más tarde.'}
+}
+cargarCatalogo();
