@@ -19,21 +19,6 @@ document.addEventListener("DOMContentLoaded", () => {
     estado.className = `mt-4 text-sm font-semibold ${abre ? "text-emerald-400" : "text-slate-400"}`;
 });
 
-const botonMenu = document.getElementById("alternarMenuContacto");
-const panelMenu = document.getElementById("panelMenuContacto");
-
-botonMenu.addEventListener("click", () => {
-    const menuAbierto = panelMenu.classList.toggle("hidden") === false;
-    botonMenu.setAttribute("aria-expanded", String(menuAbierto));
-});
-
-panelMenu.querySelectorAll("a").forEach(enlace => {
-    enlace.addEventListener("click", () => {
-        panelMenu.classList.add("hidden");
-        botonMenu.setAttribute("aria-expanded", "false");
-    });
-});
-
 // Función reutilizable para mostrar alertas estilizadas CON SweetAlert2
         function mostrarAlerta(tipo, titulo, mensaje, opciones = {}) {
 

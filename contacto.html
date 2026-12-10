@@ -18,7 +18,6 @@
         /* Estilo general de la página */
          body { background-color: #0b0f19; color: #e2e8f0; }
         .neon-card { background-color: #111827; border: 1px solid rgba(56, 189, 248, 0.2); box-shadow: 0 0 15px rgba(56, 189, 248, 0.05); }
-        .sidebar { background-color: #0f172a; border-right: 1px solid rgba(56, 189, 248, 0.15); }
         .neon-card:hover { transform: translateY(-4px); box-shadow: 0 0 25px rgba(56, 189, 248, 0.5); }
         .neon-btn { background: linear-gradient(90deg, #0284c7, #0891b2); color: white; padding: 12px 24px; border-radius: 8px; display: inline-block; transition: 0.3s; }
         .neon-btn:hover { box-shadow: 0 0 20px #38bdf8; }
@@ -46,29 +45,8 @@
 
     </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row">
-    <aside class="sidebar sticky top-0 z-40 w-full shrink-0 border-b border-sky-400/15 px-3 py-2 md:fixed md:inset-y-0 md:left-0 md:w-64 md:overflow-y-auto md:border-b-0 md:p-3">
-        <div class="flex items-center justify-between gap-3 md:mb-8">
-            <h1 class="text-sm font-bold leading-tight text-sky-400 md:text-base">🚀 Traductores e Interpretes II</h1>
-            <button id="alternarMenuContacto" type="button" aria-controls="panelMenuContacto" aria-expanded="false"
-                    class="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-sky-400/30 px-3 text-sm font-semibold text-sky-300 hover:bg-sky-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 md:hidden">
-                <i class="fa-solid fa-bars" aria-hidden="true"></i>
-                Menú
-            </button>
-        </div>
-        <div id="panelMenuContacto" class="sidebar absolute inset-x-0 top-full hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-sky-400/15 p-3 shadow-xl md:static md:block md:max-h-none md:overflow-visible md:border-0 md:p-0 md:shadow-none">
-            <nav class="space-y-2 text-base" aria-label="Menú principal">
-                <a href="index.html" class="flex items-center gap-4 rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200">🏠 Inicio</a>
-                <a href="inventario.html"  class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>📦</span><span>Inventario</span></a>
-                <a href="personal.html" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>👥</span><span>Personal</span></a>
-                <a href="proveedores.html" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>🏭</span><span>Proveedores</span></a>
-                <a href="contacto.html" aria-current="page" class="flex items-center gap-4 rounded-lg bg-sky-500/10 px-3 py-2.5 text-sky-300"><span>📞</span><span>Contacto</span></a>
-            </nav>
-            <button id="cerrarSesion" type="button" class="w-full mt-6 flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-300 border border-red-500/30 hover:bg-red-500/10 transition">❌ <span>Cerrar sesión</span></button>
-        </div>
-    </aside>
-
-    <main class="flex-1 min-w-0 md:ml-64">
+<body class="min-h-screen">
+    <main class="min-w-0">
         <!-- ENCABEZADO DE CONTACTO -->
         <section class="banner text-center py-32 sm:py-48 px-12"></section>
 
