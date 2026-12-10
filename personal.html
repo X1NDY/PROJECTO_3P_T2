@@ -34,7 +34,7 @@
             <a href="inventario.html"  class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>📦</span><span>Inventario</span></a>
             <a href="personal.html" aria-current="page" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>👥</span><span>Personal</span></a>
             <a href="proveedores.html" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>🏭</span><span>Proveedores</span></a>
-            <a href="servicios-admin.html" class="block py-2">🧺 Servicios</a><a href="usuarios.html" class="block py-2">🔐 Usuarios (Admin)</a>
+            <a href="usuarios.html" class="block py-2">🔐 Usuarios (Admin)</a>
             <a href="contacto.html" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"><span>📞</span><span>Contacto</span></a>
         </nav>
             <button id="cerrarSesion" type="button" class="w-full mt-6 flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-300 border border-red-500/30 hover:bg-red-500/10 transition">❌ <span>Cerrar sesión</span></button>
@@ -81,7 +81,7 @@
                         <textarea id="direccion" name="direccion" autocomplete="street-address" rows="3" maxlength="500" required class="w-full mt-1 p-2 rounded-lg neon-input"></textarea>
                     </div>
                     <button id="guardarPersonal" type="submit" class="w-full text-white p-2 rounded-lg font-semibold neon-btn">Guardar Personal</button>
-                    <div><label for="imagen_url" class="block text-sm text-slate-400">Foto del personal (URL pública)</label><input id="imagen_url" type="url" class="w-full mt-1 p-2 rounded-lg neon-input" placeholder="https://..."></div>
+                    <div><label for="imagen_url" class="block text-sm text-slate-400">Foto del personal (enlace o archivo)</label><input id="imagen_url" type="text" class="w-full mt-1 p-2 rounded-lg neon-input" placeholder="https://..."><input type="file" data-foto-archivo accept="image/*" class="block w-full mt-2 text-sm text-slate-400"><img data-foto-vista alt="Vista previa" class="hidden mt-2 w-24 h-24 object-cover rounded-lg"></div>
                     <button id="cancelarPersonal" type="button" hidden class="w-full p-2 rounded-lg border border-slate-600 hover:bg-slate-800">Cancelar edición</button>
                 </form>
             </section>
@@ -122,5 +122,5 @@
     </div>
     <!-- Comparte la conexión de conexion.js con Proveedores. -->
     <script type="module" src="personal.js"></script>
-</body>
+<script src="fotos-formulario.js"></script></body>
 </html>

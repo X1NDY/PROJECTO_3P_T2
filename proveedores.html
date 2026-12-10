@@ -78,7 +78,7 @@
                         <input type="email" id="email" name="email" autocomplete="email" maxlength="100" required class="w-full mt-1 p-2 rounded-lg neon-input">
                     </div>
                     <button id="btnGuardar" type="submit" class="w-full text-white p-2 rounded-lg font-semibold neon-btn">💾 Guardar Proveedor</button>
-                    <div><label for="imagen_url" class="block text-sm text-slate-400">Foto o logotipo (URL pública)</label><input id="imagen_url" type="url" class="w-full mt-1 p-2 rounded-lg neon-input" placeholder="https://..."></div>
+                    <div><label for="imagen_url" class="block text-sm text-slate-400">Foto o logotipo (enlace o archivo)</label><input id="imagen_url" type="text" class="w-full mt-1 p-2 rounded-lg neon-input" placeholder="https://..."><input type="file" data-foto-archivo accept="image/*" class="block w-full mt-2 text-sm text-slate-400"><img data-foto-vista alt="Vista previa" class="hidden mt-2 w-24 h-24 object-cover rounded-lg"></div>
                     <button id="cancelarProveedor" type="button" hidden class="w-full p-2 rounded-lg border border-slate-600 hover:bg-slate-800">Cancelar edición</button>
                 </form>
             </section>
@@ -120,5 +120,5 @@
     </div>
     <!-- Comparte la conexión de conexion.js con Proveedores. -->
     <script type="module" src="proveedores.js"></script>
-</body>
+<script src="fotos-formulario.js"></script></body>
 </html>

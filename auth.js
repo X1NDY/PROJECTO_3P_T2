@@ -30,6 +30,10 @@
                 window.location.replace('gestion.html');
                 return;
             }
+            if (location.pathname.endsWith('/servicios-admin.html')) {
+                window.location.replace('inventario.html');
+                return;
+            }
             construirPanel(perfil);
             if (!cerrandoSesion) document.documentElement.style.visibility = "visible";
         } catch (error) {
@@ -51,7 +55,7 @@
         titulo.textContent = '🚀 Traductores e Intérpretes II';
         const menu = document.createElement('nav');
         menu.className = 'flex flex-col gap-2';
-        const enlaces = [['🏠 Inicio','gestion.html'],['📦 Inventario','inventario.html'],['👥 Personal','personal.html'],['🏭 Proveedores','proveedores.html'],['🧺 Servicios','servicios-admin.html'],...(perfil.rol === 'administrador' ? [['🔐 Usuarios (Admin)','usuarios.html']] : []),['Mi cuenta','mi-cuenta.html']];
+        const enlaces = [['🏠 Inicio','gestion.html'],['📦 Inventario','inventario.html'],['👥 Personal','personal.html'],['🏭 Proveedores','proveedores.html'],...(perfil.rol === 'administrador' ? [['🔐 Usuarios (Admin)','usuarios.html']] : []),['Mi cuenta','mi-cuenta.html']];
         enlaces.forEach(([etiqueta,destino]) => {
             const a = document.createElement('a');
             a.href = destino;
