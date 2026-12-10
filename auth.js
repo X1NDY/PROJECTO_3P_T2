@@ -23,12 +23,20 @@
             if (error || data !== true) return irAlLogin();
             const { data: perfil, error: errorPerfil } = await cliente.rpc("mi_perfil_sistema", { p_token: token });
             if (errorPerfil || !perfil?.rol) return irAlLogin();
-            document.querySelectorAll('[data-admin-only]').forEach(elemento => {
+            document.querySelectorAll('[data-admin-only], a[href="usuarios.html"]').forEach(elemento => {
                 elemento.hidden = perfil.rol !== 'administrador';
             });
-            if (document.body.dataset.adminPage === 'true' && perfil.rol !== 'administrador') {
+            if (location.pathname.endsWith('/usuarios.html') && perfil.rol !== 'administrador') {
                 window.location.replace('gestion.html');
                 return;
+            }
+            const navegacion = document.querySelector('nav');
+            if (navegacion && !navegacion.querySelector('a[href="mi-cuenta.html"]')) {
+                const miCuenta = document.createElement('a');
+                miCuenta.href = 'mi-cuenta.html';
+                miCuenta.textContent = 'Mi cuenta';
+                miCuenta.className = 'block px-3 py-2.5 text-sky-300';
+                navegacion.appendChild(miCuenta);
             }
             if (!cerrandoSesion) document.documentElement.style.visibility = "visible";
         } catch (error) {
