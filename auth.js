@@ -56,6 +56,11 @@
         const identidad = document.createElement('p');
         identidad.className = 'text-sm text-slate-300 mb-6 break-words';
         identidad.textContent = `${perfil.nombre} · ${perfil.rol === 'administrador' ? 'Administrador' : 'Empleado'}`;
+        const fotoPerfil = document.createElement('img');
+        fotoPerfil.src = perfil.imagen_url || 'mercadito-logo.ico';
+        fotoPerfil.alt = `Foto de ${perfil.nombre}`;
+        fotoPerfil.className = 'w-14 h-14 rounded-full object-cover border border-sky-500/40 mb-3';
+        fotoPerfil.onerror = () => { fotoPerfil.onerror = null; fotoPerfil.src = 'mercadito-logo.ico'; };
         const menu = document.createElement('nav');
         menu.className = 'flex flex-col gap-2';
         const enlaces = [['🏠 Inicio del panel','gestion.html'],['📦 Inventario','inventario.html'],['👥 Personal','personal.html'],['🏭 Proveedores','proveedores.html'],...(perfil.rol === 'administrador' ? [['🔐 Usuarios (Admin)','usuarios.html']] : []),['Mi cuenta','mi-cuenta.html']];
@@ -73,7 +78,7 @@
         inicio.className = 'block mt-7 rounded-lg border border-sky-500/30 px-3 py-2.5 text-sky-300';
         const boton = document.getElementById('cerrarSesion');
         boton.className = 'w-full mt-6 rounded-lg border border-red-500/30 px-3 py-2.5 text-red-300';
-        panel.append(titulo,identidad,menu,inicio,boton);
+        panel.append(titulo,fotoPerfil,identidad,menu,inicio,boton);
         if (anterior) anterior.replaceWith(panel);
         else { document.body.classList.add('flex','flex-col','md:flex-row'); document.body.prepend(panel); }
     }
