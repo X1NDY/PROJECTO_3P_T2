@@ -30,19 +30,45 @@
                 window.location.replace('gestion.html');
                 return;
             }
-            const navegacion = document.querySelector('nav');
-            if (navegacion && !navegacion.querySelector('a[href="mi-cuenta.html"]')) {
-                const miCuenta = document.createElement('a');
-                miCuenta.href = 'mi-cuenta.html';
-                miCuenta.textContent = 'Mi cuenta';
-                miCuenta.className = 'block px-3 py-2.5 text-sky-300';
-                navegacion.appendChild(miCuenta);
-            }
+            construirPanel(perfil);
             if (!cerrandoSesion) document.documentElement.style.visibility = "visible";
         } catch (error) {
             console.error("No se pudo validar la sesión:", error);
             irAlLogin();
         }
+    }
+    function construirPanel(perfil) {
+        if (document.getElementById('panelCompartido')) return;
+        const anterior = document.querySelector('aside');
+        const panel = document.createElement('aside');
+        panel.id = 'panelCompartido';
+        panel.className = anterior?.className || 'w-full md:w-64 shrink-0';
+        panel.style.backgroundColor = '#0f172a';
+        panel.style.borderRight = '1px solid rgba(56,189,248,.2)';
+        panel.classList.add('p-4');
+        const titulo = document.createElement('h1');
+        titulo.className = 'text-sky-400 text-lg font-bold mb-8';
+        titulo.textContent = '🚀 Traductores e Intérpretes II';
+        const menu = document.createElement('nav');
+        menu.className = 'flex flex-col gap-2';
+        const enlaces = [['🏠 Inicio','gestion.html'],['📦 Inventario','inventario.html'],['👥 Personal','personal.html'],['🏭 Proveedores','proveedores.html'],['🧺 Servicios','servicios-admin.html'],...(perfil.rol === 'administrador' ? [['🔐 Usuarios (Admin)','usuarios.html']] : []),['Mi cuenta','mi-cuenta.html']];
+        enlaces.forEach(([etiqueta,destino]) => {
+            const a = document.createElement('a');
+            a.href = destino;
+            a.textContent = etiqueta;
+            a.className = 'block rounded-lg px-3 py-2.5 text-slate-300 hover:bg-slate-800 hover:text-sky-300';
+            if (location.pathname.endsWith('/' + destino)) a.classList.add('bg-sky-500/10','text-sky-300');
+            menu.appendChild(a);
+        });
+        const inicio = document.createElement('a');
+        inicio.href = 'index.html';
+        inicio.textContent = 'Inicio público';
+        inicio.className = 'block mt-7 rounded-lg border border-sky-500/30 px-3 py-2.5 text-sky-300';
+        const boton = document.getElementById('cerrarSesion');
+        boton.className = 'w-full mt-6 rounded-lg border border-red-500/30 px-3 py-2.5 text-red-300';
+        panel.append(titulo,menu,inicio,boton);
+        if (anterior) anterior.replaceWith(panel);
+        else { document.body.classList.add('flex','flex-col','md:flex-row'); document.body.prepend(panel); }
     }
     document.addEventListener("DOMContentLoaded", () => {
         const boton = document.getElementById("cerrarSesion");
