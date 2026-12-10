@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
         && minutosDelDia < (dia === "Saturday" ? 14 : 17) * 60;
 
     estado.textContent = abre ? "● Abierto ahora" : "● Cerrado ahora";
-    estado.className = `mt-4 text-sm font-semibold ${abre ? "text-emerald-400" : "text-slate-400"}`;
+    estado.className = `mt-4 text-sm font-semibold ${abre ? "text-emerald-700" : "text-slate-600"}`;
 });
 
 // Función reutilizable para mostrar alertas estilizadas CON SweetAlert2
@@ -27,9 +27,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 icon: tipo,
                 title: titulo,
                 text: mensaje,
-                background: "#111827",
-                color: "#e2e8f0",
-                confirmButtonColor: "#0891b2",
+                background: "#fffdf6",
+                color: "#14231d",
+                confirmButtonColor: "#1f6f4a",
                 confirmButtonText: "Aceptar",
                 ...opciones
             });
@@ -113,7 +113,7 @@ enlaceLlamar.addEventListener("click", evento => {
         "¿Llamar a Mercadito Esperanza?",
         "+504 2280-3030",
         {
-            iconColor: "#38bdf8",
+            iconColor: "#1f6f4a",
             confirmButtonText: "Llamar",
             showCancelButton: true,
             cancelButtonText: "Cancelar",
