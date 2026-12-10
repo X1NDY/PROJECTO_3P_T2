@@ -6,6 +6,7 @@ as $$
   select u.id from public.sesiones_usuarios s join public.usuarios u on u.id=s.usuario_id
   where s.token_hash=encode(digest(coalesce(p_token,''),'sha256'),'hex')
     and s.expira_en>now() and s.contrasena_hash=u.contrasena
+    and lower(trim(u.rol)) in ('administrador', 'empleado')
   limit 1
 $$;
 revoke all on function public.inventario_usuario_actual(text) from public,anon,authenticated;
@@ -26,7 +27,7 @@ returns integer language plpgsql security definer set search_path=public,extensi
 as $$
 declare id_producto integer;
 begin
-  if public.usuario_administrador_actual(p_token) is null then raise exception 'Solo un administrador puede modificar el inventario'; end if;
+  if public.inventario_usuario_actual(p_token) is null then raise exception 'Se requiere una sesión válida de administrador o empleado'; end if;
   if length(trim(coalesce(p_nombre,'')))<2 or p_cantidad is null or p_cantidad<0 or p_precio is null or p_precio<0 then
     raise exception 'Datos de producto inválidos';
   end if;
@@ -49,7 +50,7 @@ returns integer language plpgsql security definer set search_path=public,extensi
 as $$
 declare id_producto integer;
 begin
-  if public.usuario_administrador_actual(p_token) is null then raise exception 'Solo un administrador puede eliminar productos'; end if;
+  if public.inventario_usuario_actual(p_token) is null then raise exception 'Se requiere una sesión válida de administrador o empleado'; end if;
   delete from public.inventario where codigo=p_codigo returning codigo into id_producto;
   if id_producto is null then raise exception 'Producto inexistente'; end if;
   return id_producto;

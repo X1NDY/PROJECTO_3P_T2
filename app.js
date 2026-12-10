@@ -19,14 +19,14 @@ const supabaseClient = window.supabase
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
 const tokenInventario = () => localStorage.getItem('sesion_usuarios') || sessionStorage.getItem('sesion_usuarios');
-let administradorInventario = false;
+let puedeGestionarInventario = false;
 async function verificarRolInventario() {
     const { data, error } = await supabaseClient.rpc('mi_perfil_sistema', { p_token: tokenInventario() });
     if (error || !data?.rol) throw new Error('No se pudo verificar la sesión.');
-    administradorInventario = data.rol === 'administrador';
-    formulario.closest('section').hidden = !administradorInventario;
-    document.querySelector('th:last-child').hidden = !administradorInventario;
-    if (!administradorInventario) formulario.closest('main').querySelector('section:last-child').classList.add('lg:col-span-3');
+    puedeGestionarInventario = ['administrador', 'empleado'].includes(data.rol.trim().toLowerCase());
+    formulario.closest('section').hidden = !puedeGestionarInventario;
+    document.querySelector('th:last-child').hidden = !puedeGestionarInventario;
+    if (!puedeGestionarInventario) formulario.closest('main').querySelector('section:last-child').classList.add('lg:col-span-3');
 }
 
 function mostrarNotificacion(mensaje, tipo = "success") {
@@ -97,8 +97,8 @@ async function cargarInventario() {
             fila.firstChild.prepend(miniatura);
             const acciones = document.createElement("td");
             acciones.className = "py-3 px-2 text-center space-x-2";
-            acciones.hidden = !administradorInventario;
-            for (const [texto, accion] of administradorInventario ? [
+            acciones.hidden = !puedeGestionarInventario;
+            for (const [texto, accion] of puedeGestionarInventario ? [
                 ["Editar", () => prepararEdicion(producto)],
                 ["Eliminar", () => eliminarProducto(producto.codigo)]
             ] : []) {
@@ -144,7 +144,7 @@ function prepararEdicion(producto) {
 
 formulario.addEventListener("submit", async evento => {
     evento.preventDefault();
-    if (guardando || !administradorInventario || !formulario.reportValidity()) return;
+    if (guardando || !puedeGestionarInventario || !formulario.reportValidity()) return;
     const nombre = document.getElementById("nombre").value.trim();
     const cantidad = Number(document.getElementById("cantidad").value);
     const precio = Number(document.getElementById("precio").value);
@@ -181,7 +181,7 @@ formulario.addEventListener("submit", async evento => {
 });
 
 async function eliminarProducto(codigo) {
-    if (guardando || !administradorInventario || !(await confirmarEliminarProducto())) return;
+    if (guardando || !puedeGestionarInventario || !(await confirmarEliminarProducto())) return;
     guardando = true;
     botonGuardar.disabled = true;
     botonCancelar.disabled = true;
@@ -194,7 +194,7 @@ async function eliminarProducto(codigo) {
         await cargarInventario();
     } catch (error) {
         console.error('Error al eliminar inventario:', error);
-        mostrarNotificacion('No se pudo eliminar el producto. Comprueba los permisos de Administrador.', "error");
+        mostrarNotificacion('No se pudo eliminar el producto. Comprueba que tu sesión sigue activa.', "error");
     } finally {
         guardando = false;
         botonGuardar.disabled = false;
