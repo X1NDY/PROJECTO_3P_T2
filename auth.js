@@ -30,6 +30,14 @@
     document.addEventListener("DOMContentLoaded", () => {
         const boton = document.getElementById("cerrarSesion");
         if (!boton) return;
+
+        // Acceso rápido al inicio público sin destruir la sesión activa.
+        const inicio = document.createElement("a");
+        inicio.href = "index.html";
+        inicio.textContent = "Inicio";
+        inicio.className = "w-full mb-2 flex items-center gap-3 px-3 py-2.5 rounded-lg text-sky-300 border border-sky-500/30 hover:bg-sky-500/10 transition";
+        boton.parentNode.insertBefore(inicio, boton);
+
         boton.addEventListener("click", async () => {
             if (cerrandoSesion) return;
             cerrandoSesion = true;
