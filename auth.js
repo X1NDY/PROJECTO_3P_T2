@@ -53,9 +53,12 @@
         const titulo = document.createElement('h1');
         titulo.className = 'text-sky-400 text-lg font-bold mb-8';
         titulo.textContent = '🚀 Traductores e Intérpretes II';
+        const identidad = document.createElement('p');
+        identidad.className = 'text-sm text-slate-300 mb-6 break-words';
+        identidad.textContent = `${perfil.nombre} · ${perfil.rol === 'administrador' ? 'Administrador' : 'Empleado'}`;
         const menu = document.createElement('nav');
         menu.className = 'flex flex-col gap-2';
-        const enlaces = [['🏠 Inicio','gestion.html'],['📦 Inventario','inventario.html'],['👥 Personal','personal.html'],['🏭 Proveedores','proveedores.html'],...(perfil.rol === 'administrador' ? [['🔐 Usuarios (Admin)','usuarios.html']] : []),['Mi cuenta','mi-cuenta.html']];
+        const enlaces = [['🏠 Inicio del panel','gestion.html'],['📦 Inventario','inventario.html'],['👥 Personal','personal.html'],['🏭 Proveedores','proveedores.html'],...(perfil.rol === 'administrador' ? [['🔐 Usuarios (Admin)','usuarios.html']] : []),['Mi cuenta','mi-cuenta.html']];
         enlaces.forEach(([etiqueta,destino]) => {
             const a = document.createElement('a');
             a.href = destino;
@@ -66,24 +69,17 @@
         });
         const inicio = document.createElement('a');
         inicio.href = 'index.html';
-        inicio.textContent = 'Inicio público';
+        inicio.textContent = 'Sitio público';
         inicio.className = 'block mt-7 rounded-lg border border-sky-500/30 px-3 py-2.5 text-sky-300';
         const boton = document.getElementById('cerrarSesion');
         boton.className = 'w-full mt-6 rounded-lg border border-red-500/30 px-3 py-2.5 text-red-300';
-        panel.append(titulo,menu,inicio,boton);
+        panel.append(titulo,identidad,menu,inicio,boton);
         if (anterior) anterior.replaceWith(panel);
         else { document.body.classList.add('flex','flex-col','md:flex-row'); document.body.prepend(panel); }
     }
     document.addEventListener("DOMContentLoaded", () => {
         const boton = document.getElementById("cerrarSesion");
         if (!boton) return;
-
-        // Acceso rápido al inicio público sin destruir la sesión activa.
-        const inicio = document.createElement("a");
-        inicio.href = "index.html";
-        inicio.textContent = "Inicio";
-        inicio.className = "w-full mb-2 flex items-center gap-3 px-3 py-2.5 rounded-lg text-sky-300 border border-sky-500/30 hover:bg-sky-500/10 transition";
-        boton.parentNode.insertBefore(inicio, boton);
 
         boton.addEventListener("click", async () => {
             if (cerrandoSesion) return;

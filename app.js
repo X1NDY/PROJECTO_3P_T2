@@ -18,6 +18,16 @@ const SUPABASE_ANON_KEY = "sb_publishable_jdbt3wTQ1HiNcYjDcYzerQ_xLmvNN9P";
 const supabaseClient = window.supabase
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
+const tokenInventario = () => localStorage.getItem('sesion_usuarios') || sessionStorage.getItem('sesion_usuarios');
+let administradorInventario = false;
+async function verificarRolInventario() {
+    const { data, error } = await supabaseClient.rpc('mi_perfil_sistema', { p_token: tokenInventario() });
+    if (error || !data?.rol) throw new Error('No se pudo verificar la sesión.');
+    administradorInventario = data.rol === 'administrador';
+    formulario.closest('section').hidden = !administradorInventario;
+    document.querySelector('th:last-child').hidden = !administradorInventario;
+    if (!administradorInventario) formulario.closest('main').querySelector('section:last-child').classList.add('lg:col-span-3');
+}
 
 function mostrarNotificacion(mensaje, tipo = "success") {
     const aviso = document.createElement("div");
@@ -26,6 +36,27 @@ function mostrarNotificacion(mensaje, tipo = "success") {
     aviso.textContent = mensaje;
     document.body.appendChild(aviso);
     setTimeout(() => aviso.remove(), 4000);
+}
+
+function confirmarEliminarProducto() {
+    return new Promise(resolve => {
+        const dialogo = document.createElement('dialog');
+        dialogo.className = 'm-auto rounded-xl border border-red-500/40 bg-slate-900 p-6 text-slate-100 shadow-2xl backdrop:bg-slate-950/70';
+        const texto = document.createElement('p');
+        texto.textContent = '¿Deseas eliminar este producto?';
+        const cancelar = document.createElement('button');
+        cancelar.textContent = 'Cancelar';
+        cancelar.className = 'mt-5 mr-3 rounded-lg bg-slate-700 px-4 py-2';
+        const eliminar = document.createElement('button');
+        eliminar.textContent = 'Eliminar';
+        eliminar.className = 'rounded-lg bg-red-600 px-4 py-2';
+        cancelar.onclick = () => dialogo.close('cancelar');
+        eliminar.onclick = () => dialogo.close('eliminar');
+        dialogo.append(texto, cancelar, eliminar);
+        dialogo.addEventListener('close', () => { resolve(dialogo.returnValue === 'eliminar'); dialogo.remove(); }, { once: true });
+        document.body.appendChild(dialogo);
+        dialogo.showModal();
+    });
 }
 
 function mostrarEstado(mensaje) {
@@ -42,7 +73,7 @@ async function cargarInventario() {
     mostrarEstado("Cargando inventario...");
     try {
         if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
-        const { data, error } = await supabaseClient.from("inventario").select("codigo, nombre, cantidad, precio, descripcion, imagen_url").order("codigo", { ascending: false });
+        const { data, error } = await supabaseClient.rpc('listar_inventario_sistema', { p_token: tokenInventario() });
         if (error) throw error;
         if (!data || data.length === 0) {
             mostrarEstado("No hay productos registrados.");
@@ -66,10 +97,11 @@ async function cargarInventario() {
             fila.firstChild.prepend(miniatura);
             const acciones = document.createElement("td");
             acciones.className = "py-3 px-2 text-center space-x-2";
-            for (const [texto, accion] of [
+            acciones.hidden = !administradorInventario;
+            for (const [texto, accion] of administradorInventario ? [
                 ["Editar", () => prepararEdicion(producto)],
                 ["Eliminar", () => eliminarProducto(producto.codigo)]
-            ]) {
+            ] : []) {
                 const boton = document.createElement("button");
                 boton.type = "button";
                 boton.textContent = texto;
@@ -88,7 +120,7 @@ async function cargarInventario() {
         mostrarEstado(error.code === "PGRST205"
             ? "Falta crear la tabla inventario en Supabase. Ejecuta el archivo inventario.sql."
             : "No se pudo cargar el inventario. Recarga la página para reintentar.");
-        mostrarNotificacion(error.message, "error");
+        mostrarNotificacion('No se pudo consultar el inventario. Comprueba la configuración en Supabase.', "error");
     }
 }
 
@@ -112,7 +144,7 @@ function prepararEdicion(producto) {
 
 formulario.addEventListener("submit", async evento => {
     evento.preventDefault();
-    if (guardando || !formulario.reportValidity()) return;
+    if (guardando || !administradorInventario || !formulario.reportValidity()) return;
     const nombre = document.getElementById("nombre").value.trim();
     const cantidad = Number(document.getElementById("cantidad").value);
     const precio = Number(document.getElementById("precio").value);
@@ -127,17 +159,19 @@ formulario.addEventListener("submit", async evento => {
     try {
         if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
         const producto = { nombre, cantidad, precio, descripcion: document.getElementById("descripcion").value.trim(), imagen_url: document.getElementById("imagen_url").value.trim() || null };
-        const consulta = codigoProductoEditando === null
-            ? supabaseClient.from("inventario").insert([producto]).select("codigo")
-            : supabaseClient.from("inventario").update(producto).eq("codigo", codigoProductoEditando).select("codigo");
-        const { data, error } = await consulta;
+        const { data, error } = await supabaseClient.rpc('guardar_inventario_sistema', {
+            p_token: tokenInventario(), p_codigo: codigoProductoEditando,
+            p_nombre: producto.nombre, p_cantidad: producto.cantidad, p_precio: producto.precio,
+            p_descripcion: producto.descripcion, p_imagen_url: producto.imagen_url
+        });
         if (error) throw error;
-        if (!data?.length) throw new Error("No se guardó el producto. Actualiza la página y verifica los permisos.");
+        if (data == null) throw new Error("No se guardó el producto.");
         cancelarEdicion();
         mostrarNotificacion("Producto guardado correctamente.");
         await cargarInventario();
     } catch (error) {
-        mostrarNotificacion("Error al guardar: " + error.message, "error");
+        console.error('Error al guardar inventario:', error);
+        mostrarNotificacion('No se pudo guardar el producto. Ejecuta supabase_inventario_roles.sql en Supabase y vuelve a intentar.', "error");
     } finally {
         guardando = false;
         botonGuardar.disabled = false;
@@ -147,19 +181,20 @@ formulario.addEventListener("submit", async evento => {
 });
 
 async function eliminarProducto(codigo) {
-    if (guardando || !confirm("¿Deseas eliminar este producto?")) return;
+    if (guardando || !administradorInventario || !(await confirmarEliminarProducto())) return;
     guardando = true;
     botonGuardar.disabled = true;
     botonCancelar.disabled = true;
     try {
-        const { data, error } = await supabaseClient.from("inventario").delete().eq("codigo", codigo).select("codigo");
+        const { data, error } = await supabaseClient.rpc('eliminar_inventario_sistema', { p_token: tokenInventario(), p_codigo: codigo });
         if (error) throw error;
-        if (!data?.length) throw new Error("No se eliminó el producto. Actualiza la página y verifica los permisos.");
+        if (data == null) throw new Error("No se eliminó el producto.");
         if (codigoProductoEditando === codigo) cancelarEdicion();
         mostrarNotificacion("Producto eliminado correctamente.");
         await cargarInventario();
     } catch (error) {
-        mostrarNotificacion("Error al eliminar: " + error.message, "error");
+        console.error('Error al eliminar inventario:', error);
+        mostrarNotificacion('No se pudo eliminar el producto. Comprueba los permisos de Administrador.', "error");
     } finally {
         guardando = false;
         botonGuardar.disabled = false;
@@ -168,5 +203,5 @@ async function eliminarProducto(codigo) {
 }
 
 botonCancelar.addEventListener("click", cancelarEdicion);
-cargarInventario();
+verificarRolInventario().then(cargarInventario).catch(error => mostrarNotificacion(error.message, 'error'));
 });
