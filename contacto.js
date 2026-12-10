@@ -110,16 +110,16 @@ enlaceLlamar.addEventListener("click", evento => {
     evento.preventDefault();
     mostrarAlerta(
         "question",
-        "¿Mandar WhatsApp a Mercadito Esperanza?",
-        "+504 9303-8529",
+        "¿Llamar a Mercadito Esperanza?",
+        "+504 2280-3030",
         {
             iconColor: "#1f6f4a",
-            confirmButtonText: "Mandar WhatsApp",
+            confirmButtonText: "Llamar",
             showCancelButton: true,
             cancelButtonText: "Cancelar",
             cancelButtonColor: "#475569",
             preConfirm: () => {
-                window.open(enlaceLlamar.href, "_blank", "noopener,noreferrer");
+                window.location.href = enlaceLlamar.href;
             }
         }
     );
