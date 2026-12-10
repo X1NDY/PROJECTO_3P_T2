@@ -110,11 +110,11 @@ enlaceLlamar.addEventListener("click", evento => {
     evento.preventDefault();
     mostrarAlerta(
         "question",
-        "¿Abrir WhatsApp de Mercadito Esperanza?",
+        "¿Mandar WhatsApp a Mercadito Esperanza?",
         "+504 9303-8529",
         {
             iconColor: "#1f6f4a",
-            confirmButtonText: "Abrir WhatsApp",
+            confirmButtonText: "Mandar WhatsApp",
             showCancelButton: true,
             cancelButtonText: "Cancelar",
             cancelButtonColor: "#475569",

@@ -26,7 +26,8 @@
             document.querySelectorAll('[data-admin-only], a[href="usuarios.html"]').forEach(elemento => {
                 elemento.hidden = perfil.rol !== 'administrador';
             });
-            if (location.pathname.endsWith('/usuarios.html') && perfil.rol !== 'administrador') {
+            const paginaAdministrador = ['/usuarios.html', '/personal.html', '/proveedores.html'];
+            if (paginaAdministrador.some(pagina => location.pathname.endsWith(pagina)) && perfil.rol !== 'administrador') {
                 window.location.replace('gestion.html');
                 return;
             }
@@ -63,7 +64,7 @@
         fotoPerfil.onerror = () => { fotoPerfil.onerror = null; fotoPerfil.src = 'mercadito-logo.ico'; };
         const menu = document.createElement('nav');
         menu.className = 'flex flex-col gap-2';
-        const enlaces = [['🏠 Inicio del panel','gestion.html'],['📦 Inventario','inventario.html'],['👥 Personal','personal.html'],['🏭 Proveedores','proveedores.html'],...(perfil.rol === 'administrador' ? [['🔐 Usuarios (Admin)','usuarios.html']] : []),['Mi cuenta','mi-cuenta.html']];
+        const enlaces = [['🏠 Inicio del panel','gestion.html'],['📦 Inventario','inventario.html'],...(perfil.rol === 'administrador' ? [['👥 Personal','personal.html'],['🏭 Proveedores','proveedores.html'],['🔐 Usuarios (Admin)','usuarios.html']] : []),['Mi cuenta','mi-cuenta.html']];
         enlaces.forEach(([etiqueta,destino]) => {
             const a = document.createElement('a');
             a.href = destino;
