@@ -106,3 +106,39 @@ grant execute on function public.crear_usuario_sistema(text,text,text,text,text)
 grant execute on function public.editar_usuario_sistema(text,uuid,text,text,text,text) to anon, authenticated;
 grant execute on function public.eliminar_usuario_sistema(text,uuid) to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- Perfil propio: no entrega contraseñas ni datos de otros usuarios.
+create or replace function public.mi_perfil_sistema(p_token text)
+returns jsonb language sql security definer set search_path = public, extensions, pg_temp
+as $$
+  select jsonb_build_object('nombre', u.nombre, 'correo', u.correo, 'rol', lower(trim(u.rol)))
+  from public.sesiones_usuarios s join public.usuarios u on u.id = s.usuario_id
+  where s.token_hash = encode(digest(coalesce(p_token,''), 'sha256'), 'hex')
+    and s.expira_en > now() and s.contrasena_hash = u.contrasena limit 1
+$$;
+revoke all on function public.mi_perfil_sistema(text) from public;
+grant execute on function public.mi_perfil_sistema(text) to anon, authenticated;
+
+-- El empleado cambia exclusivamente su propia contraseña, verificando la actual.
+create or replace function public.cambiar_mi_contrasena_sistema(p_token text, p_actual text, p_nueva text)
+returns void language plpgsql security definer set search_path = public, extensions, pg_temp
+as $$
+declare cuenta public.usuarios%rowtype;
+begin
+  select u.* into cuenta from public.sesiones_usuarios s
+  join public.usuarios u on u.id = s.usuario_id
+  where s.token_hash = encode(digest(coalesce(p_token,''), 'sha256'), 'hex')
+    and s.expira_en > now() and s.contrasena_hash = u.contrasena;
+  if cuenta.id is null or cuenta.contrasena <> crypt(coalesce(p_actual,''), cuenta.contrasena) then
+    raise exception 'La contraseña actual es incorrecta';
+  end if;
+  if length(coalesce(p_nueva,'')) < 8 or octet_length(p_nueva) > 72 then
+    raise exception 'La nueva contraseña debe tener al menos ocho caracteres';
+  end if;
+  update public.usuarios set contrasena = crypt(p_nueva, gen_salt('bf')) where id = cuenta.id;
+  delete from public.sesiones_usuarios where usuario_id = cuenta.id;
+end;
+$$;
+revoke all on function public.cambiar_mi_contrasena_sistema(text,text,text) from public;
+grant execute on function public.cambiar_mi_contrasena_sistema(text,text,text) to anon, authenticated;
+notify pgrst, 'reload schema';

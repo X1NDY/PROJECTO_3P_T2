@@ -21,6 +21,15 @@
                 p_token: token
             });
             if (error || data !== true) return irAlLogin();
+            const { data: perfil, error: errorPerfil } = await cliente.rpc("mi_perfil_sistema", { p_token: token });
+            if (errorPerfil || !perfil?.rol) return irAlLogin();
+            document.querySelectorAll('[data-admin-only]').forEach(elemento => {
+                elemento.hidden = perfil.rol !== 'administrador';
+            });
+            if (document.body.dataset.adminPage === 'true' && perfil.rol !== 'administrador') {
+                window.location.replace('gestion.html');
+                return;
+            }
             if (!cerrandoSesion) document.documentElement.style.visibility = "visible";
         } catch (error) {
             console.error("No se pudo validar la sesión:", error);
