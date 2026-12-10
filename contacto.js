@@ -111,7 +111,7 @@ enlaceLlamar.addEventListener("click", evento => {
     mostrarAlerta(
         "question",
         "¿Llamar a Mercadito Esperanza?",
-        "+504 2280-3030",
+        "+504 9303-8529",
         {
             iconColor: "#1f6f4a",
             confirmButtonText: "Llamar",
