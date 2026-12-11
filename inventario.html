@@ -77,7 +77,10 @@
             <!-- overflow-x-auto permite que si la pantalla es muy pequeña, la tabla se pueda deslizar horizontalmente sin romper el diseño -->
             <section class="neon-card p-6 rounded-xl lg:col-span-2 overflow-x-auto">
                 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="text-lg font-semibold text-sky-400">Inventario Actual</h2>
+                    <div>
+                        <h2 class="text-lg font-semibold text-sky-400">Inventario Actual</h2>
+                        <p id="conteoInventario" class="text-sm text-slate-400" role="status"></p>
+                    </div>
                     <button id="descargarInventarioPdf" type="button" disabled class="rounded-lg border border-sky-500/50 px-3 py-2 text-sm font-semibold text-sky-300 hover:bg-sky-950 disabled:opacity-50">
                         Descargar inventario PDF
                     </button>

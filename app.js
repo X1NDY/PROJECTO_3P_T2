@@ -10,6 +10,7 @@ const botonGuardar = formulario.querySelector('button[type="submit"]');
 const botonCancelar = document.getElementById("cancelarEdicion");
 const campoImagen = document.getElementById("imagen_url");
 const campoBusqueda = document.getElementById("buscarInventario");
+const conteoInventario = document.getElementById("conteoInventario");
 const botonPdf = document.getElementById("descargarInventarioPdf");
 let productosInventario = null;
 let exportandoPdf = false;
@@ -76,6 +77,7 @@ function mostrarEstado(mensaje) {
 
 async function cargarInventario() {
     productosInventario = null;
+    conteoInventario.textContent = "";
     botonPdf.disabled = true;
     mostrarEstado("Cargando inventario...");
     try {
@@ -99,16 +101,16 @@ function normalizarBusqueda(valor) {
 
 function mostrarInventario() {
     if (productosInventario === null) return;
-    if (productosInventario.length === 0) {
-        mostrarEstado("No hay productos registrados.");
-        return;
-    }
+    const total = productosInventario.length;
     const consulta = normalizarBusqueda(campoBusqueda.value);
     const resultados = productosInventario.filter(producto =>
         normalizarBusqueda(producto.nombre).includes(consulta) || String(producto.codigo).includes(consulta)
     );
+    conteoInventario.textContent = consulta
+        ? `${resultados.length} de ${total} productos`
+        : `${total} ${total === 1 ? "producto registrado" : "productos registrados"}`;
     if (resultados.length === 0) {
-        mostrarEstado("No se encontraron productos con esa búsqueda.");
+        mostrarEstado(total === 0 ? "No hay productos registrados." : "No se encontraron productos con esa búsqueda.");
         return;
     }
     const tabla = document.getElementById("productTableBody");
