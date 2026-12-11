@@ -8,6 +8,7 @@ if (!formulario) return;
 
 const botonGuardar = formulario.querySelector('button[type="submit"]');
 const botonCancelar = document.getElementById("cancelarEdicion");
+const campoImagen = document.getElementById("imagen_url");
 let codigoProductoEditando = null;
 let guardando = false;
 
@@ -127,6 +128,7 @@ async function cargarInventario() {
 function cancelarEdicion() {
     codigoProductoEditando = null;
     formulario.reset();
+    campoImagen.dispatchEvent(new Event("input"));
     botonGuardar.textContent = "Guardar Producto";
     botonCancelar.hidden = true;
 }
@@ -136,6 +138,8 @@ function prepararEdicion(producto) {
     for (const campo of ["nombre", "cantidad", "precio", "descripcion", "imagen_url"]) {
         document.getElementById(campo).value = producto[campo] ?? "";
     }
+    formulario.querySelector("[data-foto-archivo]").value = "";
+    campoImagen.dispatchEvent(new Event("input"));
     botonGuardar.textContent = "Actualizar Producto";
     botonCancelar.hidden = false;
     document.getElementById("nombre").focus();
@@ -158,7 +162,7 @@ formulario.addEventListener("submit", async evento => {
     botonGuardar.textContent = "Guardando...";
     try {
         if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
-        const producto = { nombre, cantidad, precio, descripcion: document.getElementById("descripcion").value.trim(), imagen_url: document.getElementById("imagen_url").value.trim() || null };
+        const producto = { nombre, cantidad, precio, descripcion: document.getElementById("descripcion").value.trim(), imagen_url: campoImagen.value.trim() || null };
         const { data, error } = await supabaseClient.rpc('guardar_inventario_sistema', {
             p_token: tokenInventario(), p_codigo: codigoProductoEditando,
             p_nombre: producto.nombre, p_cantidad: producto.cantidad, p_precio: producto.precio,

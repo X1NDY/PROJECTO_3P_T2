@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="mercadito-logo.ico" type="image/x-icon">
+    <title>Catálogo | Mercadito Esperanza</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#fff8e8] text-[#14231d]">
+    <header class="border-b border-[#eadfca]">
+        <div class="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 p-4">
+            <a href="index.html" class="text-xl font-black text-[#1f6f4a]">🧺 Mercadito Esperanza</a>
+            <nav class="flex flex-wrap gap-4 text-sm font-bold">
+                <a href="index.html">Inicio</a>
+                <a href="catalogo.html" aria-current="page" class="text-[#1f6f4a]">Catálogo</a>
+                <a href="servicios.html">Servicios</a>
+                <a href="contacto.html">Contacto</a>
+            </nav>
+        </div>
+    </header>
+    <main class="mx-auto max-w-6xl px-4 py-12">
+        <h1 class="text-4xl font-black md:text-5xl">Catálogo de productos</h1>
+        <p id="estado" class="mt-4 text-slate-600" role="status">Cargando productos…</p>
+        <section id="productos" aria-label="Productos disponibles" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="catalogo.js"></script>
+</body>
+</html>
