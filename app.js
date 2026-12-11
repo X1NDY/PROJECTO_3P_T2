@@ -9,6 +9,10 @@ if (!formulario) return;
 const botonGuardar = formulario.querySelector('button[type="submit"]');
 const botonCancelar = document.getElementById("cancelarEdicion");
 const campoImagen = document.getElementById("imagen_url");
+const campoBusqueda = document.getElementById("buscarInventario");
+const botonPdf = document.getElementById("descargarInventarioPdf");
+let productosInventario = null;
+let exportandoPdf = false;
 let codigoProductoEditando = null;
 let guardando = false;
 
@@ -71,57 +75,101 @@ function mostrarEstado(mensaje) {
 }
 
 async function cargarInventario() {
+    productosInventario = null;
+    botonPdf.disabled = true;
     mostrarEstado("Cargando inventario...");
     try {
         if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
         const { data, error } = await supabaseClient.rpc('listar_inventario_sistema', { p_token: tokenInventario() });
         if (error) throw error;
-        if (!data || data.length === 0) {
-            mostrarEstado("No hay productos registrados.");
-            return;
-        }
-        const tabla = document.getElementById("productTableBody");
-        tabla.replaceChildren();
-        data.forEach(producto => {
-            const fila = document.createElement("tr");
-            fila.className = "border-b border-slate-800/60 hover:bg-slate-800/30";
-            for (const valor of [producto.nombre, producto.cantidad, `L${Number(producto.precio).toFixed(2)}`]) {
-                const celda = document.createElement("td");
-                celda.className = "py-3 px-2 text-slate-200 break-words";
-                celda.textContent = valor;
-                fila.appendChild(celda);
-            }
-            const miniatura = document.createElement('img');
-            miniatura.src = producto.imagen_url || 'mercadito.jpg';
-            miniatura.alt = `Foto de ${producto.nombre}`;
-            miniatura.className = 'w-12 h-12 object-cover rounded-lg mb-1';
-            fila.firstChild.prepend(miniatura);
-            const acciones = document.createElement("td");
-            acciones.className = "py-3 px-2 text-center space-x-2";
-            acciones.hidden = !puedeGestionarInventario;
-            for (const [texto, accion] of puedeGestionarInventario ? [
-                ["Editar", () => prepararEdicion(producto)],
-                ["Eliminar", () => eliminarProducto(producto.codigo)]
-            ] : []) {
-                const boton = document.createElement("button");
-                boton.type = "button";
-                boton.textContent = texto;
-                boton.className = "text-xs text-sky-300 border border-sky-500/30 px-2 py-1 rounded";
-                boton.addEventListener("click", async () => {
-                    if (guardando) return;
-                    boton.disabled = true;
-                    try { await accion(); } finally { boton.disabled = false; }
-                });
-                acciones.appendChild(boton);
-            }
-            fila.appendChild(acciones);
-            tabla.appendChild(fila);
-        });
+        productosInventario = data ?? [];
+        botonPdf.disabled = exportandoPdf;
+        mostrarInventario();
     } catch (error) {
         mostrarEstado(error.code === "PGRST205"
             ? "Falta crear la tabla inventario en Supabase. Ejecuta el archivo inventario.sql."
             : "No se pudo cargar el inventario. Recarga la página para reintentar.");
         mostrarNotificacion('No se pudo consultar el inventario. Comprueba la configuración en Supabase.', "error");
+    }
+}
+
+function normalizarBusqueda(valor) {
+    return valor.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+}
+
+function mostrarInventario() {
+    if (productosInventario === null) return;
+    if (productosInventario.length === 0) {
+        mostrarEstado("No hay productos registrados.");
+        return;
+    }
+    const consulta = normalizarBusqueda(campoBusqueda.value);
+    const resultados = productosInventario.filter(producto =>
+        normalizarBusqueda(producto.nombre).includes(consulta) || String(producto.codigo).includes(consulta)
+    );
+    if (resultados.length === 0) {
+        mostrarEstado("No se encontraron productos con esa búsqueda.");
+        return;
+    }
+    const tabla = document.getElementById("productTableBody");
+    tabla.replaceChildren();
+    resultados.forEach(producto => {
+        const fila = document.createElement("tr");
+        fila.className = "border-b border-slate-800/60 hover:bg-slate-800/30";
+        for (const valor of [producto.nombre, producto.cantidad, `L${Number(producto.precio).toFixed(2)}`]) {
+            const celda = document.createElement("td");
+            celda.className = "py-3 px-2 text-slate-200 break-words";
+            celda.textContent = valor;
+            fila.appendChild(celda);
+        }
+        const miniatura = document.createElement('img');
+        miniatura.src = producto.imagen_url || 'mercadito.jpg';
+        miniatura.alt = `Foto de ${producto.nombre}`;
+        miniatura.className = 'w-12 h-12 object-cover rounded-lg mb-1';
+        fila.firstChild.prepend(miniatura);
+        const acciones = document.createElement("td");
+        acciones.className = "py-3 px-2 text-center space-x-2";
+        acciones.hidden = !puedeGestionarInventario;
+        for (const [texto, accion] of puedeGestionarInventario ? [
+            ["Editar", () => prepararEdicion(producto)],
+            ["Eliminar", () => eliminarProducto(producto.codigo)]
+        ] : []) {
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.textContent = texto;
+            boton.className = "text-xs text-sky-300 border border-sky-500/30 px-2 py-1 rounded";
+            boton.addEventListener("click", async () => {
+                if (guardando) return;
+                boton.disabled = true;
+                try { await accion(); } finally { boton.disabled = false; }
+            });
+            acciones.appendChild(boton);
+        }
+        fila.appendChild(acciones);
+        tabla.appendChild(fila);
+    });
+}
+
+async function descargarInventarioPdf() {
+    if (!productosInventario || exportandoPdf) return;
+    const productos = productosInventario;
+    exportandoPdf = true;
+    botonPdf.disabled = true;
+    try {
+        await descargarTablaPdf({
+            titulo: "Inventario",
+            archivo: "inventario",
+            columnas: ["Código", "Producto", "Cantidad", "Precio unitario"],
+            filas: productos.map(producto => [producto.codigo, producto.nombre, producto.cantidad, `L ${Number(producto.precio).toFixed(2)}`]),
+            mensajeVacio: "No hay productos registrados.",
+            estilosColumnas: { 2: { halign: "right" }, 3: { halign: "right" } }
+        });
+    } catch (error) {
+        console.error("Error al exportar inventario:", error);
+        mostrarNotificacion("No se pudo generar el PDF del inventario. Recarga la página e inténtalo de nuevo.", "error");
+    } finally {
+        exportandoPdf = false;
+        botonPdf.disabled = productosInventario === null;
     }
 }
 
@@ -207,5 +255,7 @@ async function eliminarProducto(codigo) {
 }
 
 botonCancelar.addEventListener("click", cancelarEdicion);
+botonPdf.addEventListener("click", descargarInventarioPdf);
+campoBusqueda.addEventListener("input", mostrarInventario);
 verificarRolInventario().then(cargarInventario).catch(error => mostrarNotificacion(error.message, 'error'));
 });

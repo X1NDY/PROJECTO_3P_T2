@@ -189,6 +189,8 @@ async function cargarProveedores() {
     mostrarEstadoTabla("Cargando proveedores desde Supabase...");
     const boton = document.getElementById("recargarProveedores");
     boton.disabled = true;
+    const botonPdf = document.getElementById("descargarReportePdf");
+    botonPdf.disabled = true;
     try {
         if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
         const { data: proveedores, error } = await supabaseClient
@@ -198,6 +200,7 @@ async function cargarProveedores() {
         if (error) throw error;
         proveedoresRegistrados = proveedores || [];
         mostrarProveedores();
+        botonPdf.disabled = false;
     } catch (error) {
         document.getElementById("totalProveedores").textContent = "Sin conexión";
         mostrarEstadoTabla("No se pudo cargar los proveedores. Pulsa Actualizar para reintentar.", true);
@@ -212,6 +215,26 @@ async function cargarProveedores() {
    La identidad se guarda como texto para conservar ceros iniciales.
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
+    let exportandoPdf = false;
+    const botonPdf = document.getElementById("descargarReportePdf");
+    botonPdf.addEventListener("click", async () => {
+        if (botonPdf.hidden || exportandoPdf) return;
+        exportandoPdf = true;
+        try {
+            await descargarTablaPdf({
+                titulo: "Proveedores",
+                archivo: "proveedores",
+                columnas: ["Empresa", "Representante", "Teléfono", "Dirección", "Correo"],
+                filas: proveedoresRegistrados.map(registro => [registro.empresa, registro.representante, registro.telefono, registro.direccion_empresa, registro.email]),
+                mensajeVacio: "No hay proveedores registrados."
+            });
+        } catch (error) {
+            console.error("Error al generar el PDF:", error);
+            mostrarNotificacion("No se pudo generar el PDF. Intenta de nuevo.", "error");
+        } finally {
+            exportandoPdf = false;
+        }
+    });
     const formulario = document.getElementById("proveedorForm");
     formulario.addEventListener("submit", async evento => {
         evento.preventDefault();

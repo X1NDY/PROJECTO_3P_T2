@@ -97,7 +97,10 @@
                            class="w-full md:max-w-xs p-2 rounded-lg neon-input"
                            placeholder="🔍 Buscar personal..."
                            aria-label="Buscar personal">
-                    <button id="recargarPersonal" type="button" class="text-sm text-sky-300 border border-sky-500/30 px-3 py-2 rounded-lg hover:bg-sky-500/10">Actualizar</button>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="recargarPersonal" type="button" class="text-sm text-sky-300 border border-sky-500/30 px-3 py-2 rounded-lg hover:bg-sky-500/10">Actualizar</button>
+                        <button id="descargarReportePdf" type="button" disabled data-admin-only hidden class="rounded-lg border border-sky-500/30 px-3 py-2 text-sm text-sky-300 hover:bg-sky-500/10 disabled:opacity-50">Descargar PDF</button>
+                    </div>
                 </div>
                 <div class="overflow-x-auto" role="region" aria-label="Listado de personal" tabindex="0">
                     <table class="w-full min-w-[820px] text-left border-collapse text-sm">
@@ -121,6 +124,9 @@
         </main>
     </div>
     <!-- Comparte la conexión de conexion.js con Proveedores. -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js"></script>
+    <script src="descargar-pdf.js"></script>
     <script type="module" src="personal.js"></script>
 <script src="fotos-formulario.js"></script></body>
 </html>

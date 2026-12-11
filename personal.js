@@ -152,6 +152,8 @@ async function cargarPersonal() {
     mostrarEstadoTabla("Cargando personal desde Supabase...");
     const boton = document.getElementById("recargarPersonal");
     boton.disabled = true;
+    const botonPdf = document.getElementById("descargarReportePdf");
+    botonPdf.disabled = true;
     try {
         if (!supabaseClient) throw new Error("No se pudo cargar Supabase. Recarga la página.");
         const { data: personal, error } = await supabaseClient
@@ -161,6 +163,7 @@ async function cargarPersonal() {
         if (error) throw error;
         personalRegistrado = personal || [];
         mostrarPersonal();
+        botonPdf.disabled = false;
     } catch (error) {
         document.getElementById("totalPersonal").textContent = "Sin conexión";
         mostrarEstadoTabla("No se pudo cargar el personal. Pulsa Actualizar para reintentar.", true);
@@ -175,6 +178,26 @@ async function cargarPersonal() {
    La identidad se guarda como texto para conservar ceros iniciales.
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
+    let exportandoPdf = false;
+    const botonPdf = document.getElementById("descargarReportePdf");
+    botonPdf.addEventListener("click", async () => {
+        if (botonPdf.hidden || exportandoPdf) return;
+        exportandoPdf = true;
+        try {
+            await descargarTablaPdf({
+                titulo: "Personal",
+                archivo: "personal",
+                columnas: ["Identidad", "Nombres y apellidos", "Género", "Teléfono", "Dirección"],
+                filas: personalRegistrado.map(registro => [registro.identidad, `${registro.nombres} ${registro.apellidos}`, registro.genero, registro.telefono, registro.direccion]),
+                mensajeVacio: "No hay personal registrado."
+            });
+        } catch (error) {
+            console.error("Error al generar el PDF:", error);
+            mostrarNotificacion("No se pudo generar el PDF. Intenta de nuevo.", "error");
+        } finally {
+            exportandoPdf = false;
+        }
+    });
     const formulario = document.getElementById("personalForm");
     formulario.addEventListener("submit", async evento => {
         evento.preventDefault();
