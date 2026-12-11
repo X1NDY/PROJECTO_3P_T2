@@ -61,7 +61,8 @@
 );
 
 // Conservar la sesión evita pedir credenciales al volver a Gestión.
-if (localStorage.getItem("sesion_usuarios") || sessionStorage.getItem("sesion_usuarios")) {
+const mostrarFormulario = new URLSearchParams(window.location.search).get("mostrar") === "1";
+if (!mostrarFormulario && (localStorage.getItem("sesion_usuarios") || sessionStorage.getItem("sesion_usuarios"))) {
     window.location.replace("gestion.html");
 }
 
